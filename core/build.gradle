@@ -46,5 +46,11 @@ publishing {
             groupId = project.group
             version = project.version
         }
+        jitpackLocal(MavenPublication) {
+            artifact shadowJar
+            groupId = 'com.github.7byloper.suncore-recode'
+            artifactId = project.name
+            version = project.version
+        }
     }
 }

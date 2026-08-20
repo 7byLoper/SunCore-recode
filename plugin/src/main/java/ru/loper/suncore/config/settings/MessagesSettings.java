@@ -78,7 +78,7 @@ public class MessagesSettings {
         );
         this.giveSuccess = config.configMessage(
                 "give.success",
-                "&#05A3FE▶ &fВыдан предмет &e%s &fигроку &e%s &fв количестве &e%d"
+                "&#05A3FE▶ &fВыдан предмет &e{item} &fигроку &e{player} &fв количестве &e{amount}"
         );
 
         this.invSaveUsage = config.configMessage(

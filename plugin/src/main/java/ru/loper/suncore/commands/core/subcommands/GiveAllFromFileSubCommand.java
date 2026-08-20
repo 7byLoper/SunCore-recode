@@ -8,6 +8,7 @@ import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
+import ru.loper.suncore.api.colorize.TextFormatter;
 import ru.loper.suncore.api.command.BuildableCommand;
 import ru.loper.suncore.api.command.register.SubCommandRegister;
 import ru.loper.suncore.api.itemstack.ItemBuilder;
@@ -27,7 +28,7 @@ public class GiveAllFromFileSubCommand implements BuildableCommand {
     @Override
     public void handle(@NotNull CommandSender commandSender, @NotNull String[] args) {
         if (args.length < 2) {
-            commandSender.sendMessage(configManager.getMessagesSettings().getGiveUsage());
+            TextFormatter.send(commandSender, configManager.getMessagesSettings().getGiveUsage());
             return;
         }
 
@@ -49,7 +50,7 @@ public class GiveAllFromFileSubCommand implements BuildableCommand {
     private Player resolveTargetPlayer(CommandSender sender, String[] args) {
         if (args.length < 3) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(configManager.getMessagesSettings().getGivePlayerOnly());
+                TextFormatter.send(sender, configManager.getMessagesSettings().getGivePlayerOnly());
                 return null;
             }
 
@@ -58,7 +59,7 @@ public class GiveAllFromFileSubCommand implements BuildableCommand {
 
         Player player = Bukkit.getPlayer(args[2]);
         if (player == null) {
-            sender.sendMessage(configManager.getMessagesSettings().getGivePlayerNotFound());
+            TextFormatter.send(sender, configManager.getMessagesSettings().getGivePlayerNotFound());
             return null;
         }
 

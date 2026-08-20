@@ -19,7 +19,9 @@ import ru.loper.suncore.api.hook.antirelog.AntiRelogHook;
 import ru.loper.suncore.api.hook.holograms.HologramHook;
 import ru.loper.suncore.api.hook.holograms.HologramsServices;
 import ru.loper.suncore.api.itemstack.ItemStackServices;
+import ru.loper.suncore.api.placeholder.PlaceholderService;
 import ru.loper.suncore.api.redis.RedisManager;
+import ru.loper.suncore.api.sound.SoundPlayer;
 import ru.loper.suncore.api.scheduler.CoreScheduler;
 import ru.loper.suncore.api.scheduler.SchedulerServices;
 import ru.loper.suncore.api.utilities.VersionHelper;
@@ -106,6 +108,9 @@ public final class SunCore extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        PlaceholderService.clear();
+        SoundPlayer.volumeProvider(null);
+
         PluginDatabaseExecutor.shutdownAll();
 
         SchedulerServices.clientScheduler()

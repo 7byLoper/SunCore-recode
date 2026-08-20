@@ -3,12 +3,14 @@ package ru.loper.suncore.commands.core.subcommands;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
+import ru.loper.suncore.api.colorize.TextFormatter;
 import ru.loper.suncore.api.command.BuildableCommand;
 import ru.loper.suncore.api.command.register.SubCommandRegister;
 import ru.loper.suncore.config.CoreConfigManager;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @RequiredArgsConstructor
 @SubCommandRegister(permission = "suncore.command.reload", aliases = "reload")
@@ -21,8 +23,8 @@ public class ReloadSubCommand implements BuildableCommand {
         configManager.reloadAll();
         long stop = System.currentTimeMillis();
 
-        commandSender.sendMessage(configManager.getMessagesSettings().getReloadSuccess()
-                .replace("{ms}", String.valueOf(stop - start)));
+        TextFormatter.send(commandSender, configManager.getMessagesSettings().getReloadSuccess(),
+                Map.of("ms", stop - start));
     }
 
     @Override

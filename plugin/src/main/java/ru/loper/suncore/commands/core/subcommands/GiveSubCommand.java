@@ -5,7 +5,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import ru.loper.suncore.api.colorize.TextFormatter;
 import ru.loper.suncore.api.command.BuildableCommand;
 import ru.loper.suncore.api.command.register.SubCommandRegister;
 import ru.loper.suncore.api.itemstack.ItemBuilder;
@@ -13,6 +15,7 @@ import ru.loper.suncore.config.CoreConfigManager;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 @RequiredArgsConstructor
@@ -23,13 +26,13 @@ public class GiveSubCommand implements BuildableCommand {
     @Override
     public void handle(@NotNull CommandSender sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage(configManager.getMessagesSettings().getGiveUsage());
+            TextFormatter.send(sender, configManager.getMessagesSettings().getGiveUsage());
             return;
         }
 
         ItemBuilder itemBuilder = configManager.getCustomItem(args[1]);
         if (itemBuilder == null) {
-            sender.sendMessage(configManager.getMessagesSettings().getGiveItemNotFound());
+            TextFormatter.send(sender, configManager.getMessagesSettings().getGiveItemNotFound());
             return;
         }
 
@@ -38,22 +41,35 @@ public class GiveSubCommand implements BuildableCommand {
 
         int amount = resolveAmount(args);
         if (amount <= 0) {
-            sender.sendMessage(configManager.getMessagesSettings().getGiveInvalidAmount());
+            TextFormatter.send(sender, configManager.getMessagesSettings().getGiveInvalidAmount());
             return;
         }
 
-        player.getInventory().addItem(itemBuilder.amount(amount).build())
-                .values().forEach(itemStack -> player.getWorld().dropItemNaturally(player.getLocation(), itemStack));
-        sender.sendMessage(String.format(
-                configManager.getMessagesSettings().getGiveSuccess(),
-                args[1], player.getName(), amount
-        ));
+        giveOrDrop(player, itemBuilder, amount);
+        TextFormatter.send(sender, configManager.getMessagesSettings().getGiveSuccess(),
+                Map.of("item", args[1], "player", player.getName(), "amount", amount));
+    }
+
+    private void giveOrDrop(Player player, ItemBuilder itemBuilder, int amount) {
+        ItemStack prototype = itemBuilder.build();
+        int maxStackSize = Math.max(1, prototype.getMaxStackSize());
+
+        int remaining = amount;
+        while (remaining > 0) {
+            ItemStack stack = prototype.clone();
+            int size = Math.min(remaining, maxStackSize);
+            stack.setAmount(size);
+            remaining -= size;
+
+            player.getInventory().addItem(stack).values()
+                    .forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
+        }
     }
 
     private Player resolveTargetPlayer(CommandSender sender, String[] args) {
         if (args.length < 3) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(configManager.getMessagesSettings().getGivePlayerOnly());
+                TextFormatter.send(sender, configManager.getMessagesSettings().getGivePlayerOnly());
                 return null;
             }
 
@@ -62,7 +78,7 @@ public class GiveSubCommand implements BuildableCommand {
 
         Player player = Bukkit.getPlayer(args[2]);
         if (player == null) {
-            sender.sendMessage(configManager.getMessagesSettings().getGivePlayerNotFound());
+            TextFormatter.send(sender, configManager.getMessagesSettings().getGivePlayerNotFound());
             return null;
         }
 

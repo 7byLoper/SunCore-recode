@@ -6,24 +6,38 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.CoreService;
-import ru.loper.suncore.api.colorize.TextFormatter;
 import ru.loper.suncore.api.scheduler.SchedulerServices;
 
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Общий проигрыватель звуков с учётом настройки громкости SunFunSettings.
- * При отсутствии Settings/PlaceholderAPI коэффициент равен 1.0.
+ * Общий проигрыватель звуков с персональным коэффициентом громкости.
+ *
+ * <p>Источник коэффициента задаёт сборка через {@link #volumeProvider(SoundVolumeProvider)};
+ * пока провайдер не зарегистрирован, коэффициент равен 1.0.</p>
  */
 @UtilityClass
 public class SoundPlayer {
-    private static final String VOLUME_PLACEHOLDER = "%sunfunsettings_setting_sound-volume%";
     private static final long CACHE_TTL_MILLIS = 2_000L;
     private static final Map<UUID, CachedVolume> VOLUME_CACHE = new ConcurrentHashMap<>();
+    private static volatile SoundVolumeProvider volumeProvider;
+
+    /**
+     * Регистрирует источник персональной громкости и сбрасывает кэш.
+     * Передайте {@code null}, чтобы вернуться к громкости без изменений.
+     */
+    public void volumeProvider(@Nullable SoundVolumeProvider provider) {
+        volumeProvider = provider;
+        VOLUME_CACHE.clear();
+    }
+
+    public @Nullable SoundVolumeProvider volumeProvider() {
+        return volumeProvider;
+    }
 
     public void play(Player player, Sound sound, float volume, float pitch) {
         if (player == null || sound == null || volume <= 0.0F) {
@@ -101,16 +115,14 @@ public class SoundPlayer {
     }
 
     private float resolveMultiplier(Player player) {
-        String rendered = TextFormatter.placeholders(player, VOLUME_PLACEHOLDER);
-        if (rendered == null || rendered.isBlank() || rendered.equals(VOLUME_PLACEHOLDER)) {
+        SoundVolumeProvider provider = volumeProvider;
+        if (provider == null) {
             return 1.0F;
         }
 
         try {
-            String normalized = rendered.trim().toLowerCase(Locale.ROOT).replace("%", "");
-            float configured = Float.parseFloat(normalized);
-            return Math.max(0.0F, Math.min(1.0F, configured / 100.0F));
-        } catch (NumberFormatException ignored) {
+            return Math.max(0.0F, Math.min(1.0F, provider.multiplier(player)));
+        } catch (RuntimeException | LinkageError exception) {
             return 1.0F;
         }
     }

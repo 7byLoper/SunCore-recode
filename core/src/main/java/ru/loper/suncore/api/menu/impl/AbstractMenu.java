@@ -17,9 +17,10 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ru.loper.suncore.api.colorize.TextFormatter;
 import ru.loper.suncore.api.itemstack.ItemBuilder;
+import ru.loper.suncore.api.itemstack.parser.MaterialParser;
 import ru.loper.suncore.api.menu.IMenu;
+import ru.loper.suncore.api.menu.InventoryFactory;
 import ru.loper.suncore.api.menu.button.Button;
 
 import java.util.*;
@@ -52,8 +53,7 @@ public abstract class AbstractMenu implements InventoryHolder, IMenu {
     }
 
     protected Inventory createInventory() {
-        String title = TextFormatter.legacy(opennerPlayer, getTitle());
-        return Bukkit.createInventory(this, getSize(), title);
+        return InventoryFactory.create(this, getSize(), opennerPlayer, getTitle());
     }
 
     protected void populateInventory() {
@@ -138,16 +138,12 @@ public abstract class AbstractMenu implements InventoryHolder, IMenu {
 
     public void addDecorFromSection(@NotNull ConfigurationSection section) {
         section.getKeys(false).forEach(key -> {
-            try {
-                Material material = Material.valueOf(key.toUpperCase(Locale.ROOT));
-                addDecorItems(material, section.getIntegerList(key));
-            } catch (IllegalArgumentException e) {
-                Bukkit.getLogger().log(
-                        Level.WARNING,
-                        "Некорректный материал декорации меню: " + key,
-                        e
-                );
+            Material material = MaterialParser.parse(key);
+            if (material == Material.AIR) {
+                Bukkit.getLogger().log(Level.WARNING, "Некорректный материал декорации меню: {0}", key);
+                return;
             }
+            addDecorItems(material, section.getIntegerList(key));
         });
     }
 
