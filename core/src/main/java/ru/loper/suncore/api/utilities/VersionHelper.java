@@ -13,10 +13,12 @@ import java.util.regex.Pattern;
 
 @UtilityClass
 public final class VersionHelper {
-    public final String PACKAGE_NAME = Bukkit.getServer().getClass().getPackage().getName();
-    public final String NMS_VERSION = PACKAGE_NAME.substring(PACKAGE_NAME.lastIndexOf('.') + 1);
-
     public final int CURRENT_VERSION = getCurrentVersion();
+
+    public final String PACKAGE_NAME = Bukkit.getServer().getClass().getPackage().getName();
+    public final String NMS_VERSION = CURRENT_VERSION >= 1205
+            ? ""
+            : PACKAGE_NAME.substring(PACKAGE_NAME.lastIndexOf('.') + 1);
 
     public final boolean IS_ITEM_LEGACY = (CURRENT_VERSION < 1130);
     public final boolean IS_SKULL_OWNER_LEGACY = (CURRENT_VERSION <= 1120);
@@ -28,6 +30,14 @@ public final class VersionHelper {
 
     public final boolean HAS_OBFUSCATED_NAMES = (CURRENT_VERSION >= 1170);
     public final boolean HAS_PLAYER_PROFILES = (CURRENT_VERSION >= 1181);
+
+    /** AttributeModifier NamespacedKey + EquipmentSlotGroup API (1.20.5+). */
+    public final boolean HAS_EQUIPMENT_SLOT_GROUP = (CURRENT_VERSION >= 1205);
+    public final boolean HAS_KEYED_ATTRIBUTE_MODIFIERS = (CURRENT_VERSION >= 1205);
+
+    /** PotionMeta#setBasePotionType and modern potion variants (1.20.5+). */
+    public final boolean HAS_DIRECT_POTION_TYPE = (CURRENT_VERSION >= 1205);
+    public final boolean HAS_POTION_DURATION_SCALE = (CURRENT_VERSION >= 1205);
 
     public final boolean IS_PAPER = isPaper();
     public final boolean IS_FOLIA = isFolia();
@@ -86,7 +96,7 @@ public final class VersionHelper {
         try {
             Class.forName(name, false, VersionHelper.class.getClassLoader());
             return true;
-        } catch (ClassNotFoundException ignored) {
+        } catch (ClassNotFoundException | LinkageError ignored) {
             return false;
         }
     }
@@ -112,9 +122,16 @@ public final class VersionHelper {
         return version;
     }
 
+    public boolean isAtLeast(int version) {
+        return CURRENT_VERSION >= version;
+    }
+
+    public boolean isBefore(int version) {
+        return CURRENT_VERSION < version;
+    }
+
     public String getNmsVersion() {
-        String version = Bukkit.getServer().getClass().getPackage().getName();
-        return version.substring(version.lastIndexOf('.') + 1);
+        return NMS_VERSION;
     }
 
     public Class<?> getNMSClass(String pkg, String className) throws ClassNotFoundException {
@@ -126,6 +143,10 @@ public final class VersionHelper {
     }
 
     public Class<?> getCraftClass(@NotNull String name) throws ClassNotFoundException {
+        if (CURRENT_VERSION >= 1205) {
+            return Class.forName("org.bukkit.craftbukkit." + name);
+        }
+
         return Class.forName("org.bukkit.craftbukkit." + NMS_VERSION + "." + name);
     }
 }

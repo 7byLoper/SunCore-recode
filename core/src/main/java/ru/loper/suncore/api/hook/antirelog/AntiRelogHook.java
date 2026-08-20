@@ -50,7 +50,7 @@ public class AntiRelogHook {
             Class<? extends PvPManager> clazz = manager.getClass();
             Method method = clazz.getDeclaredMethod("startPvp", Player.class, boolean.class, boolean.class);
             method.setAccessible(true);
-            method.invoke(manager, player, false, manager.isHasBypassPermission(player));
+            method.invoke(manager, player, manager.isHasBypassPermission(player), false);
         } catch (Exception ignored) {
         }
     }

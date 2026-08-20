@@ -1,6 +1,7 @@
 package ru.loper.suncore.economy;
 
 import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.plugin.RegisteredServiceProvider;
@@ -32,34 +33,45 @@ public class VaultEconomy implements EconomyEditor {
 
     @Override
     public void withdrawBalance(OfflinePlayer player, double value) {
-        if (economy == null) {
-            return;
+        if (economy != null) {
+            economy.withdrawPlayer(player, value);
         }
-
-        economy.withdrawPlayer(player, value);
     }
 
     @Override
     public void investBalance(OfflinePlayer player, double value) {
-        if (economy == null) {
-            return;
+        if (economy != null) {
+            economy.depositPlayer(player, value);
         }
-
-        economy.depositPlayer(player, value);
     }
 
     @Override
     public boolean hasBalance(OfflinePlayer player, double value) {
-        return getBalance(player) >= value;
+        return economy != null && Double.isFinite(value) && value >= 0.0D && economy.has(player, value);
     }
 
     @Override
     public boolean hasAndWithdrawBalance(OfflinePlayer player, double value) {
-        boolean hasBalance = hasBalance(player, value);
-        if (hasBalance) {
-            withdrawBalance(player, value);
-        }
+        return tryWithdrawBalance(player, value);
+    }
 
-        return hasBalance;
+    @Override
+    public boolean tryWithdrawBalance(OfflinePlayer player, double value) {
+        Economy provider = economy;
+        if (provider == null || !Double.isFinite(value) || value < 0.0D || !provider.has(player, value)) {
+            return false;
+        }
+        EconomyResponse response = provider.withdrawPlayer(player, value);
+        return response != null && response.transactionSuccess();
+    }
+
+    @Override
+    public boolean tryInvestBalance(OfflinePlayer player, double value) {
+        Economy provider = economy;
+        if (provider == null || !Double.isFinite(value) || value < 0.0D) {
+            return false;
+        }
+        EconomyResponse response = provider.depositPlayer(player, value);
+        return response != null && response.transactionSuccess();
     }
 }

@@ -26,34 +26,53 @@ public class PlayerPointsEconomy implements EconomyEditor {
 
     @Override
     public void withdrawBalance(OfflinePlayer player, double value) {
-        if (economy == null) {
-            return;
+        if (economy != null) {
+            int points = toPointsOrNegative(value);
+            if (points >= 0) {
+                economy.take(player.getUniqueId(), points);
+            }
         }
-
-        economy.take(player.getUniqueId(), (int) value);
     }
 
     @Override
     public void investBalance(OfflinePlayer player, double value) {
-        if (economy == null) {
-            return;
+        if (economy != null) {
+            int points = toPointsOrNegative(value);
+            if (points >= 0) {
+                economy.give(player.getUniqueId(), points);
+            }
         }
-
-        economy.give(player.getUniqueId(), (int) value);
     }
 
     @Override
     public boolean hasBalance(OfflinePlayer player, double value) {
-        return getBalance(player) >= value;
+        int points = toPointsOrNegative(value);
+        return economy != null && points >= 0 && economy.look(player.getUniqueId()) >= points;
     }
 
     @Override
     public boolean hasAndWithdrawBalance(OfflinePlayer player, double value) {
-        boolean hasBalance = hasBalance(player, value);
-        if (hasBalance) {
-            withdrawBalance(player, value);
-        }
+        return tryWithdrawBalance(player, value);
+    }
 
-        return hasBalance;
+    @Override
+    public boolean tryWithdrawBalance(OfflinePlayer player, double value) {
+        PlayerPointsAPI provider = economy;
+        int points = toPointsOrNegative(value);
+        return provider != null && points >= 0 && provider.take(player.getUniqueId(), points);
+    }
+
+    @Override
+    public boolean tryInvestBalance(OfflinePlayer player, double value) {
+        PlayerPointsAPI provider = economy;
+        int points = toPointsOrNegative(value);
+        return provider != null && points >= 0 && provider.give(player.getUniqueId(), points);
+    }
+
+    private int toPointsOrNegative(double value) {
+        if (!Double.isFinite(value) || value < 0.0D || value > Integer.MAX_VALUE || value != Math.rint(value)) {
+            return -1;
+        }
+        return (int) value;
     }
 }

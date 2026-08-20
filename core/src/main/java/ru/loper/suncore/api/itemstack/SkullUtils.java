@@ -142,10 +142,10 @@ public class SkullUtils {
 
         final OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
 
-        if (VersionHelper.HAS_PLAYER_PROFILES && offlinePlayer.getPlayerProfile().getTextures().isEmpty()) {
-            // updates the Player Profile and populates textures for offline players - for some reason this doesn't populate when getting the Profile first time
-            headMeta.setOwnerProfile(offlinePlayer.getPlayerProfile().update().join());
-        } else if (!VersionHelper.IS_SKULL_OWNER_LEGACY) {
+        if (!VersionHelper.IS_SKULL_OWNER_LEGACY) {
+            // Never call PlayerProfile#update().join() here: heads are commonly built on the
+            // server thread by menus and a remote profile lookup would freeze the tick.
+            // Bukkit can resolve/cache the owning player's profile without blocking this call.
             headMeta.setOwningPlayer(offlinePlayer);
         } else {
             headMeta.setOwner(offlinePlayer.getName());

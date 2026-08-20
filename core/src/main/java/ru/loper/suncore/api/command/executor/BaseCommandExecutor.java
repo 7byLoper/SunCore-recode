@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.command.BuildableCommandWrapper;
 import ru.loper.suncore.api.command.CommandServices;
 import ru.loper.suncore.api.command.register.CommandRegister;
+import ru.loper.suncore.api.colorize.TextFormatter;
 
 import java.util.Collections;
 import java.util.List;
@@ -59,7 +60,7 @@ public abstract class BaseCommandExecutor extends SmartCommandExecutor {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        if (permission != null && !sender.hasPermission(permission)) {
+        if (permission != null && !permission.isEmpty() && !sender.hasPermission(permission)) {
             sendNoPermissionsMessage(sender);
             return true;
         }
@@ -75,7 +76,7 @@ public abstract class BaseCommandExecutor extends SmartCommandExecutor {
             return true;
         }
 
-        if (!sender.hasPermission(subCommand.permission())) {
+        if (!subCommand.hasPermission(sender)) {
             sendNoPermissionsMessage(sender);
             return true;
         }
@@ -90,7 +91,7 @@ public abstract class BaseCommandExecutor extends SmartCommandExecutor {
             return;
         }
 
-        sender.sendMessage(noPermissionsMessage);
+        TextFormatter.send(sender, noPermissionsMessage);
     }
 
     @Override
@@ -104,9 +105,22 @@ public abstract class BaseCommandExecutor extends SmartCommandExecutor {
         }
 
         BuildableCommandWrapper subCommand = getCommandByLabel(args[0]);
-        return subCommand == null || !sender.hasPermission(subCommand.permission())
-                ? Collections.emptyList()
-                : subCommand.command().tabComplete(sender, args);
+        if (subCommand == null || !subCommand.hasPermission(sender) || !subCommand.command().hasTabComplete(sender)) {
+            return Collections.emptyList();
+        }
+
+        List<String> suggestions = subCommand.command().tabComplete(sender, args);
+        if (suggestions == null || suggestions.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        String input = args[args.length - 1].toLowerCase(java.util.Locale.ROOT);
+        return suggestions.stream()
+                .filter(java.util.Objects::nonNull)
+                .filter(value -> value.toLowerCase(java.util.Locale.ROOT).startsWith(input))
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
     }
 
     public abstract String getNoPermissionMessage();

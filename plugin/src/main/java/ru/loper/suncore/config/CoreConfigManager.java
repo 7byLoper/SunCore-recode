@@ -52,11 +52,15 @@ public class CoreConfigManager extends ConfigManager {
 
     @Override
     public void loadValues() {
+        DatabaseManager previousDatabase = defaultDatabase;
         defaultDatabase = DatabaseManager.fromSection(
                 plugin.getConfig().getConfigurationSection("database"),
                 plugin,
                 false
         );
+        if (previousDatabase != null && previousDatabase != defaultDatabase) {
+            previousDatabase.close();
+        }
         replaceAllDatabases = plugin.getConfig().getBoolean("replace_all_databases");
 
         customItems = new HashMap<>();

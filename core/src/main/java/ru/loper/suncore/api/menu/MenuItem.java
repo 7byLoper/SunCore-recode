@@ -1,8 +1,10 @@
 package ru.loper.suncore.api.menu;
 
 import lombok.Data;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.itemstack.ItemBuilder;
 
 @Data
@@ -24,6 +26,14 @@ public class MenuItem {
 
     public ItemBuilder getItemBuilder() {
         return new ItemBuilder(itemBuilder.build());
+    }
+
+    /**
+     * Builds the configured item for a concrete viewer so MiniMessage/PAPI/theme placeholders
+     * are resolved with the same pipeline as messages and menu titles.
+     */
+    public ItemBuilder getItemBuilder(@Nullable OfflinePlayer player) {
+        return ItemBuilder.fromConfig(section, player);
     }
 
     public String getActionName() {

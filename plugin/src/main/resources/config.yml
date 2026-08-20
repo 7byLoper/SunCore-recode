@@ -8,11 +8,15 @@ database:
   # Если тип базы данных SQLITE, то указывайте название файла
   # Если тип базы данных MYSQL, то указывайте название таблицы
   name: 'database'
-  # Если replace_all_databases true || SQLITE, то лучше использовать PERSISTENT для избежания ошибок
+  # PERSISTENT повторно использует одно JDBC-соединение внутри конкретного плагина.
+  # PER_OPERATION открывает отдельное соединение на каждую SQL-операцию.
+  # Для SQLite обычно предпочтителен PERSISTENT, для MySQL допустимы оба режима.
   # PERSISTENT / PER_OPERATION
   connect_type: PERSISTENT
 
-# Если параметр включен, то все плагины используют 1 DatabaseManager
+# Если включено, плагины используют общие реквизиты/URL базы SunCore.
+# У каждого плагина при этом свой DatabaseManager, lock и lifecycle соединения,
+# поэтому reload/disable одного модуля не закрывает JDBC другого.
 replace_all_databases: false
 
 #Миры в которых отключена физика

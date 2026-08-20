@@ -10,6 +10,7 @@ description: 'Utility for sundev plugins'
 website: t.me/bySunDev
 
 softdepend:
+  - PlaceholderAPI
   - Vault
   - PlayerPoints
   - DecentHolograms

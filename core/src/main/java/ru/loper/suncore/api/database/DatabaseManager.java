@@ -1,17 +1,22 @@
 package ru.loper.suncore.api.database;
 
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.Plugin;
 
 import java.io.File;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.ReentrantLock;
 
-@Data
+@Getter
 @AllArgsConstructor
 @RequiredArgsConstructor
 public class DatabaseManager {
@@ -32,6 +37,12 @@ public class DatabaseManager {
 
     private volatile Connection persistentConnection;
 
+    /**
+     * Один JDBC Connection нельзя безопасно использовать несколькими async-задачами одновременно.
+     * Для PERSISTENT lock удерживается на весь try-with-resources lease и отпускается в close().
+     */
+    private final ReentrantLock persistentLock = new ReentrantLock(true);
+
     public static DatabaseManager fromSection(ConfigurationSection section, Plugin plugin) {
         return fromSection(section, plugin, false);
     }
@@ -42,11 +53,11 @@ public class DatabaseManager {
 
     public static DatabaseManager fromSection(ConfigurationSection section, Plugin plugin, DatabaseManager defaultManager, boolean replaced) {
         if (section == null) {
-            return defaultManager;
+            return copyDefault(defaultManager, plugin);
         }
 
         if (DatabaseServices.replaceAllDatabases() && replaced) {
-            return DatabaseServices.defaultDatabase();
+            return copyDefault(DatabaseServices.defaultDatabase(), plugin);
         }
 
         String host = section.getString("host", "");
@@ -63,9 +74,36 @@ public class DatabaseManager {
                 ? databaseType.generateUrl(host, port, new File(plugin.getDataFolder(), table + ".db").getAbsolutePath())
                 : databaseType.generateUrl(host, port, table);
 
-        return new DatabaseManager(plugin, host, port, username, password, table, databaseType, connectType, url, null);
+        DatabaseManager manager = new DatabaseManager(plugin, host, port, username, password, table, databaseType, connectType);
+        manager.url = url;
+        return manager;
     }
 
+
+    private static DatabaseManager copyDefault(DatabaseManager source, Plugin plugin) {
+        if (source == null) {
+            throw new IllegalStateException("Default database is not configured");
+        }
+
+        DatabaseManager copy = new DatabaseManager(
+                plugin,
+                source.host,
+                source.port,
+                source.username,
+                source.password,
+                source.table,
+                source.dataType,
+                source.connectType
+        );
+        copy.url = source.url;
+        return copy;
+    }
+
+    /**
+     * Возвращает connection lease. Для PER_OPERATION close() закрывает физическое соединение.
+     * Для PERSISTENT close() только освобождает lease, а физический connection живёт до close().
+     * Поэтому любой вызов этого метода должен находиться в try-with-resources.
+     */
     public Connection getConnection() throws SQLException {
         ensureUrl();
 
@@ -73,36 +111,40 @@ public class DatabaseManager {
             return openNewConnection();
         }
 
-        Connection current = persistentConnection;
-        if (isAlive(current)) {
-            return current;
-        }
-
-        synchronized (this) {
-            current = persistentConnection;
-            if (isAlive(current)) {
-                return current;
+        persistentLock.lock();
+        try {
+            Connection current = persistentConnection;
+            if (!isAlive(current)) {
+                closeQuietly(current);
+                persistentConnection = openNewConnection();
+                current = persistentConnection;
             }
-
-            persistentConnection = openNewConnection();
-            return persistentConnection;
+            return lease(current);
+        } catch (SQLException | RuntimeException exception) {
+            persistentLock.unlock();
+            throw exception;
         }
     }
 
     public void close() {
-        Connection current = persistentConnection;
-        if (current == null) {
-            return;
-        }
-
-        synchronized (this) {
-            current = persistentConnection;
-            persistentConnection = null;
-        }
-
+        boolean locked = false;
         try {
-            current.close();
-        } catch (SQLException ignored) {
+            locked = persistentLock.tryLock(5, TimeUnit.SECONDS);
+            Connection current = persistentConnection;
+            persistentConnection = null;
+            if (!locked && current != null && plugin != null) {
+                plugin.getLogger().warning("БД не освободила persistent lease за 5 секунд; соединение закрывается принудительно.");
+            }
+            closeQuietly(current);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            Connection current = persistentConnection;
+            persistentConnection = null;
+            closeQuietly(current);
+        } finally {
+            if (locked) {
+                persistentLock.unlock();
+            }
         }
     }
 
@@ -139,6 +181,55 @@ public class DatabaseManager {
             return !connection.isClosed();
         } catch (SQLException ignored) {
             return false;
+        }
+    }
+
+    private Connection lease(Connection delegate) {
+        AtomicBoolean closed = new AtomicBoolean(false);
+        return (Connection) Proxy.newProxyInstance(
+                Connection.class.getClassLoader(),
+                new Class<?>[]{Connection.class},
+                (proxy, method, args) -> {
+                    String name = method.getName();
+
+                    if (name.equals("close") && method.getParameterCount() == 0) {
+                        if (closed.compareAndSet(false, true)) {
+                            persistentLock.unlock();
+                        }
+                        return null;
+                    }
+
+                    if (name.equals("isClosed") && method.getParameterCount() == 0 && closed.get()) {
+                        return true;
+                    }
+
+                    if (name.equals("toString") && method.getParameterCount() == 0) {
+                        return "PersistentConnectionLease[" + delegate + "]";
+                    }
+
+                    if (closed.get()) {
+                        throw new SQLException("Database connection lease is already closed");
+                    }
+
+                    try {
+                        return method.invoke(delegate, args);
+                    } catch (InvocationTargetException exception) {
+                        throw exception.getCause();
+                    }
+                }
+        );
+    }
+
+    private void closeQuietly(Connection connection) {
+        if (connection == null) {
+            return;
+        }
+        try {
+            connection.close();
+        } catch (SQLException exception) {
+            if (plugin != null) {
+                plugin.getLogger().warning("Не удалось закрыть соединение с БД: " + exception.getMessage());
+            }
         }
     }
 }

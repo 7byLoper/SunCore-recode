@@ -17,7 +17,7 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ru.loper.suncore.api.colorize.StringColorize;
+import ru.loper.suncore.api.colorize.TextFormatter;
 import ru.loper.suncore.api.itemstack.ItemBuilder;
 import ru.loper.suncore.api.menu.IMenu;
 import ru.loper.suncore.api.menu.button.Button;
@@ -52,8 +52,7 @@ public abstract class AbstractMenu implements InventoryHolder, IMenu {
     }
 
     protected Inventory createInventory() {
-        //Component title = ComponentColorize.fromLegacyString(getTitle());
-        String title = getTitle() != null ? StringColorize.parse(getTitle()) : "";
+        String title = TextFormatter.legacy(opennerPlayer, getTitle());
         return Bukkit.createInventory(this, getSize(), title);
     }
 
@@ -140,12 +139,12 @@ public abstract class AbstractMenu implements InventoryHolder, IMenu {
     public void addDecorFromSection(@NotNull ConfigurationSection section) {
         section.getKeys(false).forEach(key -> {
             try {
-                Material material = Material.valueOf(key.toUpperCase());
+                Material material = Material.valueOf(key.toUpperCase(Locale.ROOT));
                 addDecorItems(material, section.getIntegerList(key));
             } catch (IllegalArgumentException e) {
                 Bukkit.getLogger().log(
-                        Level.SEVERE,
-                        "Ошибка при загрузке декорации для меню",
+                        Level.WARNING,
+                        "Некорректный материал декорации меню: " + key,
                         e
                 );
             }

@@ -14,7 +14,7 @@ import ru.loper.suncore.api.command.register.SubCommandRegister;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Locale;
 
 public abstract class SmartCommandExecutor implements CommandExecutor, TabCompleter {
     @Getter(AccessLevel.PROTECTED)
@@ -22,10 +22,9 @@ public abstract class SmartCommandExecutor implements CommandExecutor, TabComple
 
     @Nullable
     protected BuildableCommandWrapper getCommandByLabel(@NotNull String label) {
-        String lowerLabel = label.toLowerCase();
         return wrappers.stream()
                 .filter(cmd -> cmd.aliases().stream()
-                        .anyMatch(alias -> alias.equalsIgnoreCase(lowerLabel)))
+                        .anyMatch(alias -> alias.equalsIgnoreCase(label)))
                 .findFirst()
                 .orElse(null);
     }
@@ -47,15 +46,18 @@ public abstract class SmartCommandExecutor implements CommandExecutor, TabComple
 
     protected List<String> getAllSubCommandAliases(CommandSender sender) {
         return wrappers.stream()
-                .filter(wrapper -> wrapper.hasPermission(sender) && wrapper.command().hasTabComplete(sender))
+                .filter(wrapper -> wrapper.hasPermission(sender))
                 .flatMap(wrapper -> wrapper.aliases().stream())
-                .collect(Collectors.toList());
+                .filter(alias -> alias != null && !alias.isBlank())
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
     }
 
     protected List<String> getFilteredSubCommandAliases(@Nullable String input, CommandSender sender) {
-        String filter = (input == null) ? "" : input.toLowerCase();
+        String filter = input == null ? "" : input.toLowerCase(Locale.ROOT);
         return getAllSubCommandAliases(sender).stream()
-                .filter(alias -> alias.toLowerCase().startsWith(filter))
-                .collect(Collectors.toList());
+                .filter(alias -> alias.toLowerCase(Locale.ROOT).startsWith(filter))
+                .toList();
     }
 }
