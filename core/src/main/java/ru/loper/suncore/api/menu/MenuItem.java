@@ -1,15 +1,14 @@
 package ru.loper.suncore.api.menu;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import lombok.Data;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.itemstack.ItemBuilder;
-
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 @Data
 public class MenuItem {

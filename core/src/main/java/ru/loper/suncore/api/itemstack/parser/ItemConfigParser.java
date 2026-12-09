@@ -1,5 +1,8 @@
 package ru.loper.suncore.api.itemstack.parser;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Color;
 import org.bukkit.Material;
@@ -14,10 +17,6 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.colorize.StringColorize;
 import ru.loper.suncore.api.itemstack.ItemBuilder;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * Чтение и запись предмета в секцию конфигурации.
@@ -95,32 +94,44 @@ public class ItemConfigParser {
             return;
         }
 
-        section.set("display_name", meta.hasDisplayName()
-                ? StringColorize.convertMinecraftColorCodes(builder.name())
-                : null);
+        section.set(
+                "display_name",
+                meta.hasDisplayName() ? StringColorize.convertMinecraftColorCodes(builder.name()) : null);
 
-        section.set("lore", meta.hasLore()
-                ? builder.lore().stream().map(StringColorize::convertMinecraftColorCodes).toList()
-                : null);
+        section.set(
+                "lore",
+                meta.hasLore()
+                        ? builder.lore().stream()
+                                .map(StringColorize::convertMinecraftColorCodes)
+                                .toList()
+                        : null);
 
         section.set("model_data", meta.hasCustomModelData() ? meta.getCustomModelData() : null);
 
         Set<ItemFlag> flags = meta.getItemFlags();
-        section.set("item_flags", flags.isEmpty() ? null : flags.stream().map(ItemFlag::name).toList());
+        section.set(
+                "item_flags",
+                flags.isEmpty() ? null : flags.stream().map(ItemFlag::name).toList());
 
         Map<Enchantment, Integer> enchants = meta.getEnchants();
-        section.set("enchantments", enchants.isEmpty() ? null : enchants.entrySet().stream()
-                .map(entry -> {
-                    NamespacedKey key = entry.getKey().getKey();
-                    return key.getNamespace() + ":" + key.getKey() + ":" + entry.getValue();
-                })
-                .toList());
+        section.set(
+                "enchantments",
+                enchants.isEmpty()
+                        ? null
+                        : enchants.entrySet().stream()
+                                .map(entry -> {
+                                    NamespacedKey key = entry.getKey().getKey();
+                                    return key.getNamespace() + ":" + key.getKey() + ":" + entry.getValue();
+                                })
+                                .toList());
 
-        section.set("attributes", meta.hasAttributeModifiers()
-                ? meta.getAttributeModifiers().entries().stream()
-                .map(entry -> AttributeParser.serialize(entry.getKey(), entry.getValue()))
-                .toList()
-                : null);
+        section.set(
+                "attributes",
+                meta.hasAttributeModifiers()
+                        ? meta.getAttributeModifiers().entries().stream()
+                                .map(entry -> AttributeParser.serialize(entry.getKey(), entry.getValue()))
+                                .toList()
+                        : null);
 
         writeColor(section, meta);
 
@@ -131,10 +142,12 @@ public class ItemConfigParser {
         }
 
         Enchantment unbreaking = EnchantmentParser.unbreaking();
-        section.set("glow", unbreaking != null
-                && meta.hasEnchant(unbreaking)
-                && meta.getEnchantLevel(unbreaking) == 1
-                && meta.hasItemFlag(ItemFlag.HIDE_ENCHANTS));
+        section.set(
+                "glow",
+                unbreaking != null
+                        && meta.hasEnchant(unbreaking)
+                        && meta.getEnchantLevel(unbreaking) == 1
+                        && meta.hasItemFlag(ItemFlag.HIDE_ENCHANTS));
 
         section.set("unbreakable", meta.isUnbreakable() ? true : null);
     }
@@ -165,9 +178,23 @@ public class ItemConfigParser {
      */
     public List<String> managedKeys() {
         return List.of(
-                "material", "amount", "display_name", "lore", "model_data", "item_flags", "flags",
-                "enchantments", "attributes", "color", "glow", "unbreakable", "placed", "model_data",
-                "potion_type", "potion_duration_scale", "potion_custom_name", "effects"
-        );
+                "material",
+                "amount",
+                "display_name",
+                "lore",
+                "model_data",
+                "item_flags",
+                "flags",
+                "enchantments",
+                "attributes",
+                "color",
+                "glow",
+                "unbreakable",
+                "placed",
+                "model_data",
+                "potion_type",
+                "potion_duration_scale",
+                "potion_custom_name",
+                "effects");
     }
 }

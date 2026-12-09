@@ -18,7 +18,8 @@ public interface IMenu {
 
     void onDrag(@NotNull InventoryDragEvent event);
 
-    @Nullable String getTitle();
+    @Nullable
+    String getTitle();
 
     int getSize();
 

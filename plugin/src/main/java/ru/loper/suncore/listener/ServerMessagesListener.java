@@ -43,7 +43,6 @@ public class ServerMessagesListener implements Listener {
         }
 
         event.quitMessage(quitMessage.message());
-
     }
 
     @EventHandler
@@ -60,7 +59,6 @@ public class ServerMessagesListener implements Listener {
         }
 
         event.deathMessage(deathMessage.message());
-
     }
 
     @EventHandler
@@ -78,5 +76,4 @@ public class ServerMessagesListener implements Listener {
 
         event.message(advancementMessage.message());
     }
-
 }

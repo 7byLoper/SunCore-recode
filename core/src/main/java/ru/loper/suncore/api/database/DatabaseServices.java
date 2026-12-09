@@ -7,6 +7,7 @@ import lombok.experimental.UtilityClass;
 public final class DatabaseServices {
     @Setter
     private volatile DatabaseManager defaultDatabase;
+
     @Setter
     private volatile boolean replaceAllDatabases = false;
 

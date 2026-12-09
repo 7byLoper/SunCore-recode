@@ -30,7 +30,8 @@ public final class FoliaScheduler implements CoreScheduler {
     public CoreTask runTaskTimer(Plugin plugin, Runnable task, long delayTicks, long periodTicks) {
         long delay = Math.max(1L, delayTicks);
         long period = Math.max(1L, periodTicks);
-        ScheduledTask scheduledTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, st -> task.run(), delay, period);
+        ScheduledTask scheduledTask =
+                Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, st -> task.run(), delay, period);
         return track(new FoliaCoreTask(scheduledTask));
     }
 
@@ -43,7 +44,8 @@ public final class FoliaScheduler implements CoreScheduler {
     @Override
     public CoreTask runTaskLaterAsynchronously(Plugin plugin, Runnable task, long delayTicks) {
         long delayMs = Math.max(1L, delayTicks * 50L);
-        ScheduledTask scheduledTask = Bukkit.getAsyncScheduler().runDelayed(plugin, st -> task.run(), delayMs, TimeUnit.MILLISECONDS);
+        ScheduledTask scheduledTask =
+                Bukkit.getAsyncScheduler().runDelayed(plugin, st -> task.run(), delayMs, TimeUnit.MILLISECONDS);
         return track(new FoliaCoreTask(scheduledTask));
     }
 
@@ -51,7 +53,8 @@ public final class FoliaScheduler implements CoreScheduler {
     public CoreTask runTaskTimerAsynchronously(Plugin plugin, Runnable task, long delayTicks, long periodTicks) {
         long delayMs = delayTicks * 50L;
         long periodMs = Math.max(1L, periodTicks * 50L);
-        ScheduledTask scheduledTask = Bukkit.getAsyncScheduler().runAtFixedRate(plugin, st -> task.run(), delayMs, periodMs, TimeUnit.MILLISECONDS);
+        ScheduledTask scheduledTask = Bukkit.getAsyncScheduler()
+                .runAtFixedRate(plugin, st -> task.run(), delayMs, periodMs, TimeUnit.MILLISECONDS);
         return track(new FoliaCoreTask(scheduledTask));
     }
 

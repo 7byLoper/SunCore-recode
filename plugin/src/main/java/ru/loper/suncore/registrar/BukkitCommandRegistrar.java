@@ -20,7 +20,8 @@ public class BukkitCommandRegistrar implements CommandRegistrar {
     public void registerCommand(String commandName, List<String> aliases, CommandExecutor executor, Plugin plugin) {
         try {
             CommandMap commandMap = Bukkit.getServer().getCommandMap();
-            Constructor<PluginCommand> constructor = PluginCommand.class.getDeclaredConstructor(String.class, Plugin.class);
+            Constructor<PluginCommand> constructor =
+                    PluginCommand.class.getDeclaredConstructor(String.class, Plugin.class);
             constructor.setAccessible(true);
 
             PluginCommand command = constructor.newInstance(commandName, plugin);
@@ -31,8 +32,8 @@ public class BukkitCommandRegistrar implements CommandRegistrar {
 
             plugin.getLogger().info("The '/%s' command has been successfully registered".formatted(commandName));
         } catch (Exception exception) {
-            plugin.getLogger().severe("Unable to register command: " + commandName + ". Error: " + exception.getMessage());
+            plugin.getLogger()
+                    .severe("Unable to register command: " + commandName + ". Error: " + exception.getMessage());
         }
-
     }
 }

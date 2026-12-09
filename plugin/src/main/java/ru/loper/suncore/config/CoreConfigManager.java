@@ -9,6 +9,7 @@ import ru.loper.suncore.api.config.ConfigManager;
 import ru.loper.suncore.api.config.CustomConfig;
 import ru.loper.suncore.api.database.DatabaseManager;
 import ru.loper.suncore.api.itemstack.ItemBuilder;
+import ru.loper.suncore.config.settings.AutoRestartSettings;
 import ru.loper.suncore.config.settings.MessagesSettings;
 import ru.loper.suncore.config.settings.SecuritySettings;
 import ru.loper.suncore.config.settings.ServerMessage;
@@ -28,6 +29,7 @@ public class CoreConfigManager extends ConfigManager {
     private MessagesSettings messagesSettings;
     private SavedInventoryManager savedInventoryManager;
     private SecuritySettings securitySettings;
+    private AutoRestartSettings autoRestartSettings;
 
     private ServerMessage advancementMessage;
     private ServerMessage joinMessage;
@@ -48,16 +50,14 @@ public class CoreConfigManager extends ConfigManager {
         addCustomConfig(new CustomConfig("modules/translation.yml", plugin));
         addCustomConfig(new CustomConfig("modules/server-messages.yml", plugin));
         addCustomConfig(new CustomConfig("modules/security.yml", plugin));
+        addCustomConfig(new CustomConfig("modules/auto-restart.yml", plugin));
     }
 
     @Override
     public void loadValues() {
         DatabaseManager previousDatabase = defaultDatabase;
-        defaultDatabase = DatabaseManager.fromSection(
-                plugin.getConfig().getConfigurationSection("database"),
-                plugin,
-                false
-        );
+        defaultDatabase =
+                DatabaseManager.fromSection(plugin.getConfig().getConfigurationSection("database"), plugin, false);
         if (previousDatabase != null && previousDatabase != defaultDatabase) {
             previousDatabase.close();
         }
@@ -68,12 +68,15 @@ public class CoreConfigManager extends ConfigManager {
 
         messagesSettings = new MessagesSettings(getTranslationConfig());
         securitySettings = SecuritySettings.loadFromConfig(getCustomConfig("modules/security.yml"));
+        autoRestartSettings = AutoRestartSettings.fromSection(
+                getCustomConfig("modules/auto-restart.yml").getConfig(), plugin.getLogger());
 
         if (savedInventoryManager == null) {
             savedInventoryManager = new SavedInventoryManager(plugin);
         }
 
-        ConfigurationSection serverMessagesConfig = getCustomConfig("modules/server-messages.yml").getConfig();
+        ConfigurationSection serverMessagesConfig =
+                getCustomConfig("modules/server-messages.yml").getConfig();
 
         advancementMessage = ServerMessage.fromSection(serverMessagesConfig.getConfigurationSection("advancement"));
         joinMessage = ServerMessage.fromSection(serverMessagesConfig.getConfigurationSection("join"));
@@ -99,12 +102,20 @@ public class CoreConfigManager extends ConfigManager {
     }
 
     public ItemBuilder getCustomItem(String name) {
-        if (!customItems.containsKey(name)) {
-            return null;
+        ItemBuilder itemBuilder = customItems.get(name);
+        if (itemBuilder == null && name != null && name.startsWith("rw_")) {
+            itemBuilder = customItems.get(name.substring(3));
         }
 
-        ItemBuilder itemBuilder = customItems.get(name);
-        return new ItemBuilder(itemBuilder.build());
+        return itemBuilder == null ? null : new ItemBuilder(itemBuilder.build());
+    }
+
+    public void setAutoRestartEnabled(boolean enabled) {
+        CustomConfig autoRestartConfig = getCustomConfig("modules/auto-restart.yml");
+        autoRestartConfig.getConfig().set("enabled", enabled);
+        autoRestartConfig.saveConfig();
+        autoRestartSettings =
+                AutoRestartSettings.fromSection(autoRestartConfig.getConfig(), plugin.getLogger());
     }
 
     public void addItem(String name, ItemStack itemStack) {

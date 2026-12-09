@@ -5,6 +5,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
+import java.lang.reflect.Field;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.util.Base64;
+import java.util.UUID;
+import java.util.logging.Level;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -15,13 +23,6 @@ import org.bukkit.profile.PlayerTextures;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.utilities.VersionHelper;
-
-import java.lang.reflect.Field;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.util.Base64;
-import java.util.UUID;
-import java.util.logging.Level;
 
 @UtilityClass
 @SuppressWarnings("ALL")
@@ -38,9 +39,9 @@ public class SkullUtils {
      */
     @NotNull
     public static String getEncoded(@NotNull final String url) {
-        final byte[] encodedData = Base64.getEncoder().encode(String
-                .format("{textures:{SKIN:{url:\"%s\"}}}", "https://textures.minecraft.net/texture/" + url)
-                .getBytes());
+        final byte[] encodedData = Base64.getEncoder()
+                .encode(String.format("{textures:{SKIN:{url:\"%s\"}}}", "https://textures.minecraft.net/texture/" + url)
+                        .getBytes());
         return new String(encodedData);
     }
 
@@ -64,6 +65,10 @@ public class SkullUtils {
 
         if (VersionHelper.HAS_PLAYER_PROFILES) {
             final PlayerProfile profile = getPlayerProfile(base64Url);
+            if (profile == null) {
+                return head;
+            }
+
             headMeta.setOwnerProfile(profile);
             head.setItemMeta(headMeta);
             return head;
@@ -76,11 +81,7 @@ public class SkullUtils {
             profileField.setAccessible(true);
             profileField.set(headMeta, profile);
         } catch (final NoSuchFieldException | IllegalArgumentException | IllegalAccessException exception) {
-            Bukkit.getLogger().log(
-                    Level.SEVERE,
-                    "Failed to get head item from base64 texture url",
-                    exception
-            );
+            Bukkit.getLogger().log(Level.SEVERE, "Failed to get head item from base64 texture url", exception);
         }
         head.setItemMeta(headMeta);
         return head;
@@ -105,11 +106,7 @@ public class SkullUtils {
             profileField.setAccessible(true);
             profile = (GameProfile) profileField.get(meta);
         } catch (final NoSuchFieldException | IllegalArgumentException | IllegalAccessException exception) {
-            Bukkit.getLogger().log(
-                    Level.SEVERE,
-                    "Failed to get base64 texture url from head item",
-                    exception
-            );
+            Bukkit.getLogger().log(Level.SEVERE, "Failed to get base64 texture url from head item", exception);
             return null;
         }
 
@@ -120,7 +117,6 @@ public class SkullUtils {
         }
         return null;
     }
-
 
     /**
      * Get the skull from a player name
@@ -186,25 +182,20 @@ public class SkullUtils {
      * @param base64Url the base64 encoded texture URL to use
      * @return player profile
      */
-    @NotNull
+    @Nullable
     private static PlayerProfile getPlayerProfile(@NotNull final String base64Url) {
-        final PlayerProfile profile = Bukkit.createPlayerProfile(skullUUID);
-
         final String decodedBase64 = decodeSkinUrl(base64Url);
         if (decodedBase64 == null) {
-            return profile;
+            return null;
         }
 
+        final PlayerProfile profile = Bukkit.createPlayerProfile(skullUUID, "SiftTexture");
         final PlayerTextures textures = profile.getTextures();
-
         try {
-            textures.setSkin(new URL(decodedBase64));
-        } catch (final MalformedURLException exception) {
-            Bukkit.getLogger().log(
-                    Level.SEVERE,
-                    "Something went horribly wrong trying to create basehead URL",
-                    exception
-            );
+            textures.setSkin(new URI(decodedBase64).toURL());
+        } catch (final MalformedURLException | URISyntaxException | IllegalArgumentException exception) {
+            Bukkit.getLogger().log(Level.WARNING, "Invalid custom head texture URL", exception);
+            return null;
         }
 
         profile.setTextures(textures);

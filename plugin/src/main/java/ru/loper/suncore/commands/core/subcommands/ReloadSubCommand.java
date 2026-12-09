@@ -16,15 +16,17 @@ import java.util.Map;
 @SubCommandRegister(permission = "suncore.command.reload", aliases = "reload")
 public class ReloadSubCommand implements BuildableCommand {
     private final CoreConfigManager configManager;
+    private final Runnable afterReload;
 
     @Override
     public void handle(@NotNull CommandSender commandSender, @NotNull String[] args) {
         long start = System.currentTimeMillis();
         configManager.reloadAll();
+        afterReload.run();
         long stop = System.currentTimeMillis();
 
-        TextFormatter.send(commandSender, configManager.getMessagesSettings().getReloadSuccess(),
-                Map.of("ms", stop - start));
+        TextFormatter.send(
+                commandSender, configManager.getMessagesSettings().getReloadSuccess(), Map.of("ms", stop - start));
     }
 
     @Override

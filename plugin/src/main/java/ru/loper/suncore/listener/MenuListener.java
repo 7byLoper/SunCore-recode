@@ -19,7 +19,6 @@ public class MenuListener implements Listener {
 
         if (clicked.equals(top)) menu.onClick(event);
         else menu.onBottomInventoryClick(event);
-
     }
 
     @EventHandler

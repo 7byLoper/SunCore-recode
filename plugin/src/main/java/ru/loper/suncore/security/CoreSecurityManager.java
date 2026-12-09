@@ -20,7 +20,11 @@ public class CoreSecurityManager extends SecurityManager {
     private final SecurityManager parentManager;
     private final TelegramNotifier telegramNotifier;
 
-    public CoreSecurityManager(JavaPlugin plugin, CoreConfigManager configManager, SecurityManager parentManager, TelegramNotifier telegramNotifier) {
+    public CoreSecurityManager(
+            JavaPlugin plugin,
+            CoreConfigManager configManager,
+            SecurityManager parentManager,
+            TelegramNotifier telegramNotifier) {
         this.plugin = plugin;
         this.configManager = configManager;
         this.parentManager = parentManager;
@@ -80,7 +84,11 @@ public class CoreSecurityManager extends SecurityManager {
     private boolean isWritingToOwnDirectory(String pluginName, String filePath) {
         try {
             Path targetPath = Paths.get(filePath).toAbsolutePath().normalize();
-            Path pluginsDir = plugin.getDataFolder().getParentFile().toPath().toAbsolutePath().normalize();
+            Path pluginsDir = plugin.getDataFolder()
+                    .getParentFile()
+                    .toPath()
+                    .toAbsolutePath()
+                    .normalize();
             Path allowedDir = pluginsDir.resolve(pluginName);
 
             return targetPath.startsWith(allowedDir);
@@ -110,10 +118,12 @@ public class CoreSecurityManager extends SecurityManager {
 
     private Optional<String> getCallerPlugin() {
         return StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
-                .walk(stream -> stream
-                        .map(StackWalker.StackFrame::getDeclaringClass)
+                .walk(stream -> stream.map(StackWalker.StackFrame::getDeclaringClass)
                         .filter(clazz -> clazz.getClassLoader() != null)
-                        .filter(clazz -> clazz.getClassLoader().getClass().getName().equals("org.bukkit.plugin.java.PluginClassLoader"))
+                        .filter(clazz -> clazz.getClassLoader()
+                                .getClass()
+                                .getName()
+                                .equals("org.bukkit.plugin.java.PluginClassLoader"))
                         .map(clazz -> {
                             try {
                                 return JavaPlugin.getProvidingPlugin(clazz).getName();
@@ -122,7 +132,6 @@ public class CoreSecurityManager extends SecurityManager {
                             }
                         })
                         .filter(name -> name != null && !name.equals(plugin.getName()))
-                        .findFirst()
-                );
+                        .findFirst());
     }
 }

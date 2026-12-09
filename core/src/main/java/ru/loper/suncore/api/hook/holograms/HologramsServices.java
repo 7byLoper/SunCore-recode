@@ -7,6 +7,7 @@ import lombok.experimental.UtilityClass;
 public class HologramsServices {
     @Setter
     private volatile HologramHook decentHolograms;
+
     @Setter
     private volatile HologramHook fancyHolograms;
 

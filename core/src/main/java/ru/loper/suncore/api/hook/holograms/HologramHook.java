@@ -1,8 +1,7 @@
 package ru.loper.suncore.api.hook.holograms;
 
-import org.bukkit.Location;
-
 import java.util.List;
+import org.bukkit.Location;
 
 public interface HologramHook {
     void setup();

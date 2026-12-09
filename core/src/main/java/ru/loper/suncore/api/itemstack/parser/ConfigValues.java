@@ -1,11 +1,10 @@
 package ru.loper.suncore.api.itemstack.parser;
 
+import java.lang.reflect.Method;
+import java.util.Map;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
-
-import java.lang.reflect.Method;
-import java.util.Map;
 
 /**
  * Общие помощники разбора «сырых» значений из конфигурации предметов.
@@ -21,15 +20,11 @@ public class ConfigValues {
     }
 
     public double toDouble(Object value) {
-        return value instanceof Number number
-                ? number.doubleValue()
-                : Double.parseDouble(String.valueOf(value));
+        return value instanceof Number number ? number.doubleValue() : Double.parseDouble(String.valueOf(value));
     }
 
     public int toInt(Object value) {
-        return value instanceof Number number
-                ? number.intValue()
-                : Integer.parseInt(String.valueOf(value));
+        return value instanceof Number number ? number.intValue() : Integer.parseInt(String.valueOf(value));
     }
 
     public boolean toBoolean(@Nullable Object value, boolean defaultValue) {
@@ -51,7 +46,8 @@ public class ConfigValues {
      *
      * @return результат вызова или {@code null}, если метод отсутствует либо вызов упал
      */
-    public @Nullable Object invokeOptional(Object target, String methodName, Class<?>[] parameterTypes, Object... args) {
+    public @Nullable Object invokeOptional(
+            Object target, String methodName, Class<?>[] parameterTypes, Object... args) {
         try {
             Method method = target.getClass().getMethod(methodName, parameterTypes);
             return method.invoke(target, args);

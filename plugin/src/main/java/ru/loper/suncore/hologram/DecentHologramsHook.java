@@ -54,7 +54,6 @@ public class DecentHologramsHook implements HologramHook {
         }
 
         DHAPI.setHologramLines(hologram, lines);
-
     }
 
     @Override

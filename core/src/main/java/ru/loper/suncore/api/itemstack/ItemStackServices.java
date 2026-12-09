@@ -9,6 +9,7 @@ import org.bukkit.inventory.ItemStack;
 public class ItemStackServices {
     @Setter
     private volatile ItemStack skullHead;
+
     @Setter
     private volatile NamespacedKey placedKey;
 

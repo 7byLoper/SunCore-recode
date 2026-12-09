@@ -1,5 +1,10 @@
 package ru.loper.suncore.api.colorize;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -7,12 +12,15 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 @UtilityClass
 public class ComponentColorize {
     private final Pattern HEX_PATTERN = Pattern.compile("([&§]#[A-Fa-f0-9]{6})|([&§]x([&§][A-Fa-f0-9]){6})");
+    private final int MAX_CACHED_TEXT_LENGTH = 2048;
+    private final Cache<String, Component> MINI_MESSAGE_CACHE = CacheBuilder.newBuilder()
+            .maximumWeight(262_144)
+            .weigher((String text, Component component) -> Math.max(1, text.length()))
+            .expireAfterAccess(5, TimeUnit.MINUTES)
+            .build();
 
     public Component fromLegacyString(String text) {
         if (text == null || text.isEmpty()) {
@@ -27,11 +35,27 @@ public class ComponentColorize {
         if (text == null || text.isEmpty()) {
             return Component.empty();
         }
+
+        if (text.length() > MAX_CACHED_TEXT_LENGTH) {
+            return parseMiniMessage(text);
+        }
+
+        final Component cached = MINI_MESSAGE_CACHE.getIfPresent(text);
+        if (cached != null) {
+            return cached;
+        }
+
+        final Component parsed = parseMiniMessage(text);
+        MINI_MESSAGE_CACHE.put(text, parsed);
+        return parsed;
+    }
+
+    private Component parseMiniMessage(String text) {
         Matcher matcher = HEX_PATTERN.matcher(text);
         StringBuilder sb = new StringBuilder(text.length());
 
         while (matcher.find()) {
-            matcher.appendReplacement(sb, "<#" + matcher.group(0).replaceAll("[&§#x]", "") + ">");
+            matcher.appendReplacement(sb, "<reset><#" + matcher.group(0).replaceAll("[&§#x]", "") + ">");
         }
 
         text = matcher.appendTail(sb).toString();

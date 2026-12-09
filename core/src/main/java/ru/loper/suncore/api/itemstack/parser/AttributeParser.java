@@ -1,15 +1,5 @@
 package ru.loper.suncore.api.itemstack.parser;
 
-import lombok.experimental.UtilityClass;
-import org.bukkit.Bukkit;
-import org.bukkit.NamespacedKey;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeModifier;
-import org.bukkit.inventory.EquipmentSlot;
-import org.jetbrains.annotations.Nullable;
-import ru.loper.suncore.api.itemstack.ItemBuilder;
-import ru.loper.suncore.api.utilities.VersionHelper;
-
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -24,6 +14,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import lombok.experimental.UtilityClass;
+import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.inventory.EquipmentSlot;
+import org.jetbrains.annotations.Nullable;
+import ru.loper.suncore.api.itemstack.ItemBuilder;
+import ru.loper.suncore.api.utilities.VersionHelper;
 
 /**
  * Разбор и сериализация атрибутов предмета.
@@ -190,9 +189,8 @@ public class AttributeParser {
             return null;
         }
 
-        String normalized = attributeName.trim().toLowerCase(Locale.ROOT)
-                .replace(' ', '_')
-                .replace('-', '_');
+        String normalized =
+                attributeName.trim().toLowerCase(Locale.ROOT).replace(' ', '_').replace('-', '_');
 
         if (normalized.startsWith("minecraft:")) {
             normalized = normalized.substring("minecraft:".length());
@@ -212,8 +210,7 @@ public class AttributeParser {
         switch (upper) {
             case "JUMP_STRENGTH" -> candidates.add("HORSE_JUMP_STRENGTH");
             case "SPAWN_REINFORCEMENTS" -> candidates.add("ZOMBIE_SPAWN_REINFORCEMENTS");
-            default -> {
-            }
+            default -> {}
         }
 
         for (String candidate : candidates) {
@@ -249,15 +246,14 @@ public class AttributeParser {
         String normalized = operationName.trim().toLowerCase(Locale.ROOT).replace('-', '_');
         return switch (normalized) {
             case "value", "number", "add", "add_number" ->
-                    new ParsedOperation(AttributeModifier.Operation.ADD_NUMBER, false);
+                new ParsedOperation(AttributeModifier.Operation.ADD_NUMBER, false);
             case "percent", "percentage", "add_percent" ->
-                    new ParsedOperation(AttributeModifier.Operation.ADD_SCALAR, true);
-            case "scalar", "add_scalar" ->
-                    new ParsedOperation(AttributeModifier.Operation.ADD_SCALAR, false);
+                new ParsedOperation(AttributeModifier.Operation.ADD_SCALAR, true);
+            case "scalar", "add_scalar" -> new ParsedOperation(AttributeModifier.Operation.ADD_SCALAR, false);
             case "multiply_percent", "percent_multiply", "multiply_percentage" ->
-                    new ParsedOperation(AttributeModifier.Operation.MULTIPLY_SCALAR_1, true);
+                new ParsedOperation(AttributeModifier.Operation.MULTIPLY_SCALAR_1, true);
             case "multiply", "multiply_scalar", "multiply_scalar_1" ->
-                    new ParsedOperation(AttributeModifier.Operation.MULTIPLY_SCALAR_1, false);
+                new ParsedOperation(AttributeModifier.Operation.MULTIPLY_SCALAR_1, false);
             default -> null;
         };
     }
@@ -290,13 +286,10 @@ public class AttributeParser {
 
         try {
             Class<?> slotGroupClass = Class.forName("org.bukkit.inventory.EquipmentSlotGroup");
-            Object slotGroup = slotGroupClass.getField(data.slotGroup().apiName()).get(null);
+            Object slotGroup =
+                    slotGroupClass.getField(data.slotGroup().apiName()).get(null);
             Constructor<AttributeModifier> constructor = AttributeModifier.class.getConstructor(
-                    NamespacedKey.class,
-                    double.class,
-                    AttributeModifier.Operation.class,
-                    slotGroupClass
-            );
+                    NamespacedKey.class, double.class, AttributeModifier.Operation.class, slotGroupClass);
             return constructor.newInstance(key, data.value(), data.operation(), slotGroup);
         } catch (ReflectiveOperationException | LinkageError exception) {
             return null;
@@ -308,21 +301,17 @@ public class AttributeParser {
      * UUID детерминированно выводится из ключа, чтобы повторная сборка предмета
      * не плодила дубликаты модификаторов.
      */
-    public @Nullable AttributeModifier createLegacyModifier(NamespacedKey key, ItemBuilder.AttributeData data,
-                                                            @Nullable EquipmentSlot slot) {
+    public @Nullable AttributeModifier createLegacyModifier(
+            NamespacedKey key, ItemBuilder.AttributeData data, @Nullable EquipmentSlot slot) {
         try {
             Constructor<AttributeModifier> constructor = AttributeModifier.class.getConstructor(
-                    UUID.class,
-                    String.class,
-                    double.class,
-                    AttributeModifier.Operation.class,
-                    EquipmentSlot.class
-            );
+                    UUID.class, String.class, double.class, AttributeModifier.Operation.class, EquipmentSlot.class);
             UUID uuid = UUID.nameUUIDFromBytes(key.toString().getBytes(StandardCharsets.UTF_8));
             return constructor.newInstance(uuid, key.toString(), data.value(), data.operation(), slot);
         } catch (ReflectiveOperationException | LinkageError exception) {
-            Bukkit.getLogger().warning("Не удалось создать AttributeModifier для " + key
-                    + " на Minecraft " + Bukkit.getBukkitVersion() + ": " + exception.getMessage());
+            Bukkit.getLogger()
+                    .warning("Не удалось создать AttributeModifier для " + key + " на Minecraft "
+                            + Bukkit.getBukkitVersion() + ": " + exception.getMessage());
             return null;
         }
     }
@@ -449,6 +438,5 @@ public class AttributeParser {
     /**
      * Операция модификатора вместе с признаком «значение задано в процентах».
      */
-    public record ParsedOperation(AttributeModifier.Operation operation, boolean percentInput) {
-    }
+    public record ParsedOperation(AttributeModifier.Operation operation, boolean percentInput) {}
 }

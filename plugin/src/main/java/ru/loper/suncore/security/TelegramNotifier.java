@@ -14,9 +14,8 @@ public class TelegramNotifier {
     private final SecuritySettings settings;
 
     public TelegramNotifier(SecuritySettings settings) {
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
-                .build();
+        this.httpClient =
+                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
         this.settings = settings;
     }
 
@@ -26,7 +25,7 @@ public class TelegramNotifier {
         }
 
         String url = "https://api.telegram.org/bot" + settings.getTelegramToken() + "/sendMessage";
-        
+
         String safeText = text.replace("\"", "\\\"").replace("\n", "\\n");
         String payload = "{\"chat_id\":\"" + settings.getTelegramChatId() + "\",\"text\":\"" + safeText + "\"}";
 

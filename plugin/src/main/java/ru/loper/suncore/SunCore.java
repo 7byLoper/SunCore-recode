@@ -21,10 +21,11 @@ import ru.loper.suncore.api.hook.holograms.HologramsServices;
 import ru.loper.suncore.api.itemstack.ItemStackServices;
 import ru.loper.suncore.api.placeholder.PlaceholderService;
 import ru.loper.suncore.api.redis.RedisManager;
-import ru.loper.suncore.api.sound.SoundPlayer;
 import ru.loper.suncore.api.scheduler.CoreScheduler;
 import ru.loper.suncore.api.scheduler.SchedulerServices;
+import ru.loper.suncore.api.sound.SoundPlayer;
 import ru.loper.suncore.api.utilities.VersionHelper;
+import ru.loper.suncore.autorestart.AutoRestart;
 import ru.loper.suncore.commands.core.CoreCommand;
 import ru.loper.suncore.config.CoreConfigManager;
 import ru.loper.suncore.economy.PlayerPointsEconomy;
@@ -43,6 +44,7 @@ import ru.loper.suncore.security.TelegramNotifier;
 public final class SunCore extends JavaPlugin {
     private CoreConfigManager configManager;
     private TelegramNotifier telegramNotifier;
+    private AutoRestart autoRestart;
     private boolean securitySetup;
 
     @Override
@@ -50,9 +52,7 @@ public final class SunCore extends JavaPlugin {
 
         CoreService.setCoreInstance(this);
         AdventureComponent.init(this);
-        CoreScheduler coreScheduler = VersionHelper.isFolia() ?
-                new FoliaScheduler() :
-                new BukkitScheduler();
+        CoreScheduler coreScheduler = VersionHelper.isFolia() ? new FoliaScheduler() : new BukkitScheduler();
 
         SchedulerServices.setCoreScheduler(coreScheduler);
         CommandServices.setRegistrar(new BukkitCommandRegistrar());
@@ -61,6 +61,8 @@ public final class SunCore extends JavaPlugin {
         ItemStackServices.setPlacedKey(new NamespacedKey(this, "place"));
 
         configManager = new CoreConfigManager(this);
+        autoRestart = new AutoRestart(this);
+        autoRestart.schedule(configManager.getAutoRestartSettings());
         DatabaseServices.setReplaceAllDatabases(configManager.isReplaceAllDatabases());
         DatabaseServices.setDefaultDatabase(configManager.getDefaultDatabase());
 
@@ -92,14 +94,11 @@ public final class SunCore extends JavaPlugin {
                 new MenuListener(),
                 new ServerMessagesListener(configManager),
                 new PhysicsListener(configManager),
-                new SecurityDisableListener(this, configManager)
-        );
+                new SecurityDisableListener(this, configManager));
 
-        new CoreCommand(this, telegramNotifier)
-                .registerWrappers();
+        new CoreCommand(this, telegramNotifier).registerWrappers();
 
-        new MenuRefreshRunnable()
-                .runTaskTimer(this, 20L, 20L);
+        new MenuRefreshRunnable().runTaskTimer(this, 20L, 20L);
 
         SchedulerServices.clientScheduler().runTaskLater(this, () -> AntiRelogHook.hook(this), 20L);
 
@@ -108,15 +107,19 @@ public final class SunCore extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        autoRestart.cancel();
         PlaceholderService.clear();
         SoundPlayer.volumeProvider(null);
 
         PluginDatabaseExecutor.shutdownAll();
 
-        SchedulerServices.clientScheduler()
-                .shutdown();
+        SchedulerServices.clientScheduler().shutdown();
 
         RedisManager.shutdownAll();
+    }
+
+    public void reloadAutoRestart() {
+        autoRestart.schedule(configManager.getAutoRestartSettings());
     }
 
     @SuppressWarnings("deprecation")
@@ -128,8 +131,14 @@ public final class SunCore extends JavaPlugin {
         Bukkit.getConsoleSender().sendMessage("§e |____/ \\__,_|_| |_|\\____\\___/|_|  \\___|");
         Bukkit.getConsoleSender().sendMessage("§f Плагин сделан при поддержке §eSunDev");
         Bukkit.getConsoleSender().sendMessage("§f Новостной канал студии: §ahttps://t.me/bySunDev");
-        Bukkit.getConsoleSender().sendMessage("§f Версия плагина: §a%s".formatted(getDescription().getVersion()));
-        Bukkit.getConsoleSender().sendMessage("§f Защита:" + (configManager.getSecuritySettings().isEnable() && securitySetup ? "§a Включена" : "§c Отключена"));
+        Bukkit.getConsoleSender()
+                .sendMessage(
+                        "§f Версия плагина: §a%s".formatted(getDescription().getVersion()));
+        Bukkit.getConsoleSender()
+                .sendMessage("§f Защита:"
+                        + (configManager.getSecuritySettings().isEnable() && securitySetup
+                        ? "§a Включена"
+                        : "§c Отключена"));
     }
 
     @SuppressWarnings("removal")
@@ -139,12 +148,15 @@ public final class SunCore extends JavaPlugin {
             return;
         }
         try {
-            CoreSecurityManager securityManager = new CoreSecurityManager(this, configManager, System.getSecurityManager(), notifier);
+            CoreSecurityManager securityManager =
+                    new CoreSecurityManager(this, configManager, System.getSecurityManager(), notifier);
             System.setSecurityManager(securityManager);
             securitySetup = true;
         } catch (Exception e) {
             if (e.getMessage().toLowerCase().contains("security manager is deprecated")) {
-                getLogger().severe("Ошибка инициализации Security Manager, для данной функции необходимо добавить флаг '-Djava.security.manager=allow' в команду запуска сервера");
+                getLogger()
+                        .severe(
+                                "Ошибка инициализации Security Manager, для данной функции необходимо добавить флаг '-Djava.security.manager=allow' в команду запуска сервера");
             }
 
             securitySetup = false;

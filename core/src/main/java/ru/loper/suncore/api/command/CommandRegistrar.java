@@ -1,9 +1,8 @@
 package ru.loper.suncore.api.command;
 
+import java.util.List;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.plugin.Plugin;
-
-import java.util.List;
 
 public interface CommandRegistrar {
     void registerCommand(String commandName, CommandExecutor executor, Plugin plugin);

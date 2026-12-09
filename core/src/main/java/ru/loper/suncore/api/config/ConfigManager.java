@@ -1,9 +1,8 @@
 package ru.loper.suncore.api.config;
 
-import org.bukkit.plugin.Plugin;
-
 import java.util.HashMap;
 import java.util.Map;
+import org.bukkit.plugin.Plugin;
 
 public abstract class ConfigManager {
     protected final Plugin plugin;

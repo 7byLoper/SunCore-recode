@@ -9,11 +9,13 @@ import ru.loper.suncore.security.TelegramNotifier;
 
 @CommandRegister(name = "suncore", permission = "suncore.command.use", aliases = "score")
 public class CoreCommand extends BaseCommandExecutor {
+    private final SunCore plugin;
     private final CoreConfigManager configManager;
     private final TelegramNotifier telegramNotifier;
 
     public CoreCommand(SunCore plugin, TelegramNotifier telegramNotifier) {
         super(plugin);
+        this.plugin = plugin;
         this.configManager = plugin.getConfigManager();
         this.telegramNotifier = telegramNotifier;
     }
@@ -25,11 +27,11 @@ public class CoreCommand extends BaseCommandExecutor {
 
     @Override
     public void registerWrappers() {
-        addSubCommand(new ReloadSubCommand(configManager));
+        addSubCommand(new ReloadSubCommand(configManager, plugin::reloadAutoRestart));
+        addSubCommand(new AutoRestartSubCommand(configManager, plugin.getAutoRestart()));
         addSubCommand(new SaveSubCommand(configManager));
         addSubCommand(new GiveSubCommand(configManager));
         addSubCommand(new InvSaveSubCommand(configManager));
-        addSubCommand(new GiveAllFromFileSubCommand(configManager, SunCore.getPlugin(SunCore.class)));
 
         addSubCommand(new SecuritySubCommand(configManager, telegramNotifier));
     }

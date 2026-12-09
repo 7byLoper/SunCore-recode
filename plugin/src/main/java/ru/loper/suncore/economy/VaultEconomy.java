@@ -17,7 +17,8 @@ public class VaultEconomy implements EconomyEditor {
             return;
         }
 
-        RegisteredServiceProvider<Economy> provider = Bukkit.getServicesManager().getRegistration(Economy.class);
+        RegisteredServiceProvider<Economy> provider =
+                Bukkit.getServicesManager().getRegistration(Economy.class);
         if (provider == null) {
             Bukkit.getLogger().warning("Vault economy detect failed!");
             return;

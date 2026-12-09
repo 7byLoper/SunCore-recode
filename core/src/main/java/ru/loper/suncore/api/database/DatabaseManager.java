@@ -1,11 +1,5 @@
 package ru.loper.suncore.api.database;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.plugin.Plugin;
-
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
@@ -15,6 +9,11 @@ import java.sql.SQLException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.plugin.Plugin;
 
 @Getter
 @AllArgsConstructor
@@ -51,7 +50,8 @@ public class DatabaseManager {
         return fromSection(section, plugin, DatabaseServices.defaultDatabase(), replaced);
     }
 
-    public static DatabaseManager fromSection(ConfigurationSection section, Plugin plugin, DatabaseManager defaultManager, boolean replaced) {
+    public static DatabaseManager fromSection(
+            ConfigurationSection section, Plugin plugin, DatabaseManager defaultManager, boolean replaced) {
         if (section == null) {
             return copyDefault(defaultManager, plugin);
         }
@@ -67,18 +67,21 @@ public class DatabaseManager {
         String password = section.getString("password", "");
         String table = section.getString("name", "");
 
-        DatabaseType databaseType = DatabaseType.getByName(section.getString("data_type", "MYSQL"), DatabaseType.SQLITE);
-        ConnectType connectType = ConnectType.getByName(section.getString("connect_type", "PER_OPERATION"), ConnectType.PER_OPERATION);
+        DatabaseType databaseType =
+                DatabaseType.getByName(section.getString("data_type", "MYSQL"), DatabaseType.SQLITE);
+        ConnectType connectType =
+                ConnectType.getByName(section.getString("connect_type", "PER_OPERATION"), ConnectType.PER_OPERATION);
 
         String url = databaseType == DatabaseType.SQLITE
-                ? databaseType.generateUrl(host, port, new File(plugin.getDataFolder(), table + ".db").getAbsolutePath())
+                ? databaseType.generateUrl(
+                        host, port, new File(plugin.getDataFolder(), table + ".db").getAbsolutePath())
                 : databaseType.generateUrl(host, port, table);
 
-        DatabaseManager manager = new DatabaseManager(plugin, host, port, username, password, table, databaseType, connectType);
+        DatabaseManager manager =
+                new DatabaseManager(plugin, host, port, username, password, table, databaseType, connectType);
         manager.url = url;
         return manager;
     }
-
 
     private static DatabaseManager copyDefault(DatabaseManager source, Plugin plugin) {
         if (source == null) {
@@ -93,8 +96,7 @@ public class DatabaseManager {
                 source.password,
                 source.table,
                 source.dataType,
-                source.connectType
-        );
+                source.connectType);
         copy.url = source.url;
         return copy;
     }
@@ -133,7 +135,9 @@ public class DatabaseManager {
             Connection current = persistentConnection;
             persistentConnection = null;
             if (!locked && current != null && plugin != null) {
-                plugin.getLogger().warning("БД не освободила persistent lease за 5 секунд; соединение закрывается принудительно.");
+                plugin.getLogger()
+                        .warning(
+                                "БД не освободила persistent lease за 5 секунд; соединение закрывается принудительно.");
             }
             closeQuietly(current);
         } catch (InterruptedException exception) {
@@ -187,9 +191,7 @@ public class DatabaseManager {
     private Connection lease(Connection delegate) {
         AtomicBoolean closed = new AtomicBoolean(false);
         return (Connection) Proxy.newProxyInstance(
-                Connection.class.getClassLoader(),
-                new Class<?>[]{Connection.class},
-                (proxy, method, args) -> {
+                Connection.class.getClassLoader(), new Class<?>[] {Connection.class}, (proxy, method, args) -> {
                     String name = method.getName();
 
                     if (name.equals("close") && method.getParameterCount() == 0) {
@@ -216,8 +218,7 @@ public class DatabaseManager {
                     } catch (InvocationTargetException exception) {
                         throw exception.getCause();
                     }
-                }
-        );
+                });
     }
 
     private void closeQuietly(Connection connection) {

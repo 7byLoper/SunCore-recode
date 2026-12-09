@@ -1,5 +1,7 @@
 package ru.loper.suncore.api.menu.impl;
 
+import java.util.*;
+import java.util.logging.Level;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -22,9 +24,6 @@ import ru.loper.suncore.api.itemstack.parser.MaterialParser;
 import ru.loper.suncore.api.menu.IMenu;
 import ru.loper.suncore.api.menu.InventoryFactory;
 import ru.loper.suncore.api.menu.button.Button;
-
-import java.util.*;
-import java.util.logging.Level;
 
 @Getter
 @Setter
@@ -49,7 +48,8 @@ public abstract class AbstractMenu implements InventoryHolder, IMenu {
 
         populateInventory();
         player.openInventory(menuInventory);
-        //Bukkit.getScheduler().runTaskLater(CoreService.coreInstance(), () -> player.openInventory(menuInventory), 1L);
+        // Bukkit.getScheduler().runTaskLater(CoreService.coreInstance(), () -> player.openInventory(menuInventory),
+        // 1L);
     }
 
     protected Inventory createInventory() {
@@ -123,13 +123,13 @@ public abstract class AbstractMenu implements InventoryHolder, IMenu {
     }
 
     public boolean isSlotOccupied(int slot) {
-        return menuItems.containsKey(slot) || menuButtons.stream().anyMatch(button -> button.getSlots().contains(slot));
+        return menuItems.containsKey(slot)
+                || menuButtons.stream().anyMatch(button -> button.getSlots().contains(slot));
     }
 
     public void addDecorItems(@NotNull Material material, @NotNull List<Integer> slots) {
-        ItemStack decor = new ItemBuilder(material)
-                .flags(ItemFlag.HIDE_ATTRIBUTES)
-                .build();
+        ItemStack decor =
+                new ItemBuilder(material).flags(ItemFlag.HIDE_ATTRIBUTES).build();
 
         for (int slot : slots) {
             menuItems.put(slot, decor);

@@ -34,7 +34,8 @@ public class SavedInventoryManager {
     }
 
     public boolean isValidName(String name) {
-        return name != null && INVENTORY_NAME_PATTERN.matcher(normalizeName(name)).matches();
+        return name != null
+                && INVENTORY_NAME_PATTERN.matcher(normalizeName(name)).matches();
     }
 
     public synchronized boolean exists(String name) {
@@ -95,11 +96,7 @@ public class SavedInventoryManager {
 
             return Optional.of(contents);
         } catch (RuntimeException exception) {
-            plugin.getLogger().log(
-                    Level.SEVERE,
-                    "Failed to load saved inventory " + normalizedName,
-                    exception
-            );
+            plugin.getLogger().log(Level.SEVERE, "Failed to load saved inventory " + normalizedName, exception);
             return Optional.empty();
         }
     }
@@ -122,9 +119,8 @@ public class SavedInventoryManager {
         config.set("name", normalizedName);
         config.set("size", INVENTORY_SIZE);
 
-        ItemStack[] safeContents = contents == null
-                ? new ItemStack[INVENTORY_SIZE]
-                : Arrays.copyOf(contents, INVENTORY_SIZE);
+        ItemStack[] safeContents =
+                contents == null ? new ItemStack[INVENTORY_SIZE] : Arrays.copyOf(contents, INVENTORY_SIZE);
 
         for (int slot = 0; slot < safeContents.length; slot++) {
             ItemStack itemStack = safeContents[slot];
@@ -141,11 +137,7 @@ public class SavedInventoryManager {
             moveReplacing(temporaryFile, targetFile);
             return true;
         } catch (IOException | RuntimeException exception) {
-            plugin.getLogger().log(
-                    Level.SEVERE,
-                    "Failed to save inventory " + normalizedName,
-                    exception
-            );
+            plugin.getLogger().log(Level.SEVERE, "Failed to save inventory " + normalizedName, exception);
             return false;
         } finally {
             if (temporaryFile.exists() && !temporaryFile.equals(targetFile)) {
@@ -173,11 +165,7 @@ public class SavedInventoryManager {
         try {
             return Files.deleteIfExists(inventoryFile.toPath());
         } catch (IOException exception) {
-            plugin.getLogger().log(
-                    Level.SEVERE,
-                    "Failed to delete inventory " + normalizedName,
-                    exception
-            );
+            plugin.getLogger().log(Level.SEVERE, "Failed to delete inventory " + normalizedName, exception);
             return false;
         }
     }
@@ -213,8 +201,7 @@ public class SavedInventoryManager {
         }
 
         File[] files = inventoriesDirectory.listFiles(
-                file -> file.isFile() && file.getName().endsWith(".yml")
-        );
+                file -> file.isFile() && file.getName().endsWith(".yml"));
 
         if (files == null) {
             return Collections.emptyList();
@@ -240,9 +227,7 @@ public class SavedInventoryManager {
             return true;
         }
 
-        plugin.getLogger().severe(
-                "Failed to create inventories directory: " + inventoriesDirectory.getAbsolutePath()
-        );
+        plugin.getLogger().severe("Failed to create inventories directory: " + inventoriesDirectory.getAbsolutePath());
         return false;
     }
 
@@ -252,14 +237,9 @@ public class SavedInventoryManager {
                     source.toPath(),
                     target.toPath(),
                     StandardCopyOption.ATOMIC_MOVE,
-                    StandardCopyOption.REPLACE_EXISTING
-            );
+                    StandardCopyOption.REPLACE_EXISTING);
         } catch (AtomicMoveNotSupportedException exception) {
-            Files.move(
-                    source.toPath(),
-                    target.toPath(),
-                    StandardCopyOption.REPLACE_EXISTING
-            );
+            Files.move(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
         }
     }
 }

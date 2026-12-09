@@ -1,13 +1,12 @@
 package ru.loper.suncore.api.menu.button;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import ru.loper.suncore.api.itemstack.ItemBuilder;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 @Getter
 public abstract class Button {
@@ -16,16 +15,12 @@ public abstract class Button {
 
     public Button(ItemStack itemStack, Integer... slots) {
         this.slots = Arrays.asList(slots);
-        this.itemStack = new ItemBuilder(itemStack)
-                .hideAttributes()
-                .build();
+        this.itemStack = new ItemBuilder(itemStack).hideAttributes().build();
     }
 
     public Button(ItemStack itemStack, List<Integer> slots) {
         this.slots = slots;
-        this.itemStack = new ItemBuilder(itemStack)
-                .hideAttributes()
-                .build();
+        this.itemStack = new ItemBuilder(itemStack).hideAttributes().build();
     }
 
     public static Builder builder() {

@@ -3,7 +3,7 @@ package ru.loper.suncore.api.scheduler;
 import org.bukkit.plugin.Plugin;
 
 public abstract class CoreRunnable implements Runnable {
-    
+
     private CoreTask task;
     private volatile boolean cancelled = false;
 
@@ -25,7 +25,7 @@ public abstract class CoreRunnable implements Runnable {
         if (this.task == null) {
             throw new IllegalStateException("Задача еще не запланирована.");
         }
-        
+
         return this.task;
     }
 
@@ -50,7 +50,8 @@ public abstract class CoreRunnable implements Runnable {
     }
 
     public CoreTask runTaskTimerAsynchronously(Plugin plugin, long delayTicks, long periodTicks) {
-        return setup(SchedulerServices.clientScheduler().runTaskTimerAsynchronously(plugin, this, delayTicks, periodTicks));
+        return setup(
+                SchedulerServices.clientScheduler().runTaskTimerAsynchronously(plugin, this, delayTicks, periodTicks));
     }
 
     private synchronized CoreTask setup(CoreTask scheduledTask) {
@@ -58,13 +59,13 @@ public abstract class CoreRunnable implements Runnable {
             scheduledTask.cancel();
             throw new IllegalStateException("Этот CoreRunnable уже был запланирован.");
         }
-        
+
         this.task = scheduledTask;
-        
+
         if (this.cancelled) {
             scheduledTask.cancel();
         }
-        
+
         return scheduledTask;
     }
 }

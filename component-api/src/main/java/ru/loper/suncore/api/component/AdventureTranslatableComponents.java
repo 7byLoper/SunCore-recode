@@ -1,5 +1,6 @@
 package ru.loper.suncore.api.component;
 
+import java.util.*;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
@@ -12,8 +13,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.*;
 
 @UtilityClass
 public class AdventureTranslatableComponents {
@@ -34,24 +33,22 @@ public class AdventureTranslatableComponents {
         return Component.translatable(requireTranslationKey(translationKey), color, sanitize(arguments));
     }
 
-    public TranslatableComponent styled(@NotNull String translationKey, @NotNull Style style, ComponentLike... arguments) {
+    public TranslatableComponent styled(
+            @NotNull String translationKey, @NotNull Style style, ComponentLike... arguments) {
         return Component.translatable(
-                requireTranslationKey(translationKey),
-                Objects.requireNonNull(style, "style"),
-                sanitize(arguments)
-        );
+                requireTranslationKey(translationKey), Objects.requireNonNull(style, "style"), sanitize(arguments));
     }
 
-    public TranslatableComponent decorated(@NotNull String translationKey,
-                                           TextColor color,
-                                           Set<TextDecoration> decorations,
-                                           ComponentLike... arguments) {
+    public TranslatableComponent decorated(
+            @NotNull String translationKey,
+            TextColor color,
+            Set<TextDecoration> decorations,
+            ComponentLike... arguments) {
         return Component.translatable(
                 requireTranslationKey(translationKey),
                 color,
                 decorations == null ? Collections.emptySet() : Set.copyOf(decorations),
-                sanitize(arguments)
-        );
+                sanitize(arguments));
     }
 
     public TranslatableComponent material(@NotNull Material material) {
@@ -72,16 +69,17 @@ public class AdventureTranslatableComponents {
     }
 
     public TranslatableComponent enchantment(@NotNull Enchantment enchantment) {
-        return keyed("enchantment", Objects.requireNonNull(enchantment, "enchantment").getKey());
+        return keyed(
+                "enchantment",
+                Objects.requireNonNull(enchantment, "enchantment").getKey());
     }
 
     public TranslatableComponent keyed(@NotNull String category, @NotNull NamespacedKey key) {
         return of(key(category, key));
     }
 
-    public TranslatableComponent keyed(@NotNull String category,
-                                       @NotNull NamespacedKey key,
-                                       ComponentLike... arguments) {
+    public TranslatableComponent keyed(
+            @NotNull String category, @NotNull NamespacedKey key, ComponentLike... arguments) {
         return of(key(category, key), arguments);
     }
 
@@ -106,7 +104,8 @@ public class AdventureTranslatableComponents {
     }
 
     private String requireTranslationKey(String translationKey) {
-        String checkedKey = Objects.requireNonNull(translationKey, "translationKey").trim();
+        String checkedKey =
+                Objects.requireNonNull(translationKey, "translationKey").trim();
 
         if (checkedKey.isEmpty()) {
             throw new IllegalArgumentException("Translation key cannot be empty");
@@ -120,9 +119,7 @@ public class AdventureTranslatableComponents {
             return new ComponentLike[0];
         }
 
-        return Arrays.stream(arguments)
-                .filter(Objects::nonNull)
-                .toArray(ComponentLike[]::new);
+        return Arrays.stream(arguments).filter(Objects::nonNull).toArray(ComponentLike[]::new);
     }
 
     private List<? extends ComponentLike> sanitize(List<? extends ComponentLike> arguments) {
@@ -130,8 +127,6 @@ public class AdventureTranslatableComponents {
             return List.of();
         }
 
-        return arguments.stream()
-                .filter(Objects::nonNull)
-                .toList();
+        return arguments.stream().filter(Objects::nonNull).toList();
     }
 }

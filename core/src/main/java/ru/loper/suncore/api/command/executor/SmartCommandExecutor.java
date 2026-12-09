@@ -1,5 +1,9 @@
 package ru.loper.suncore.api.command.executor;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
 import lombok.AccessLevel;
 import lombok.Getter;
 import org.bukkit.command.CommandExecutor;
@@ -11,11 +15,6 @@ import ru.loper.suncore.api.command.BuildableCommand;
 import ru.loper.suncore.api.command.BuildableCommandWrapper;
 import ru.loper.suncore.api.command.register.SubCommandRegister;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
-
 public abstract class SmartCommandExecutor implements CommandExecutor, TabCompleter {
     @Getter(AccessLevel.PROTECTED)
     protected List<BuildableCommandWrapper> wrappers = new ArrayList<>();
@@ -23,8 +22,7 @@ public abstract class SmartCommandExecutor implements CommandExecutor, TabComple
     @Nullable
     protected BuildableCommandWrapper getCommandByLabel(@NotNull String label) {
         return wrappers.stream()
-                .filter(cmd -> cmd.aliases().stream()
-                        .anyMatch(alias -> alias.equalsIgnoreCase(label)))
+                .filter(cmd -> cmd.aliases().stream().anyMatch(alias -> alias.equalsIgnoreCase(label)))
                 .findFirst()
                 .orElse(null);
     }
@@ -36,7 +34,8 @@ public abstract class SmartCommandExecutor implements CommandExecutor, TabComple
     protected void addSubCommand(@NotNull BuildableCommand command) {
         SubCommandRegister register = command.getClass().getAnnotation(SubCommandRegister.class);
         if (register == null) {
-            throw new IllegalStateException("Аннотация @SubCommandRegister отсутствует у " + getClass().getName());
+            throw new IllegalStateException(
+                    "Аннотация @SubCommandRegister отсутствует у " + getClass().getName());
         }
 
         String permission = register.permission();

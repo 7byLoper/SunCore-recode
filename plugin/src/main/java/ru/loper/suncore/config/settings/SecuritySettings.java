@@ -46,22 +46,28 @@ public class SecuritySettings {
 
         final Map<String, Boolean> checks = new HashMap<>();
         Optional.ofNullable(config.getConfig().getConfigurationSection("checks"))
-                .ifPresent(section -> section.getKeys(false).forEach(key ->
-                        checks.put(key.toLowerCase(), section.getBoolean(key))
-                ));
+                .ifPresent(section ->
+                        section.getKeys(false).forEach(key -> checks.put(key.toLowerCase(), section.getBoolean(key))));
 
         final Map<String, List<String>> permissions = new HashMap<>();
 
         Optional.ofNullable(config.getConfig().getConfigurationSection("permissions"))
-                .ifPresent(section -> section.getKeys(false).forEach(key ->
-                        permissions.put(key.toLowerCase(), section.getStringList(key))
-                ));
+                .ifPresent(section -> section.getKeys(false)
+                        .forEach(key -> permissions.put(key.toLowerCase(), section.getStringList(key))));
 
         return new SecuritySettings(
-                enable, allowCommand, blockMessage, stopIfDisable, enableTelegram,
-                telegramToken, telegramChatId, telegramBlockedMessage, telegramAddRuleMessage,
-                checks, ignoreNetworkPorts, permissions
-        );
+                enable,
+                allowCommand,
+                blockMessage,
+                stopIfDisable,
+                enableTelegram,
+                telegramToken,
+                telegramChatId,
+                telegramBlockedMessage,
+                telegramAddRuleMessage,
+                checks,
+                ignoreNetworkPorts,
+                permissions);
     }
 
     public boolean isCheckEnable(String name) {

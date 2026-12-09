@@ -7,6 +7,7 @@ import lombok.experimental.UtilityClass;
 public class EconomyServices {
     @Setter
     private volatile EconomyEditor vaultEconomy;
+
     @Setter
     private volatile EconomyEditor playerPointsEconomy;
 

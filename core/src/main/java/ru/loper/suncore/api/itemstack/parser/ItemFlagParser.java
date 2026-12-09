@@ -1,14 +1,13 @@
 package ru.loper.suncore.api.itemstack.parser;
 
+import java.util.Collection;
+import java.util.Locale;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemFlag;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Collection;
-import java.util.Locale;
-import java.util.stream.Stream;
 
 /**
  * Разбор {@link ItemFlag} с поддержкой переименований между версиями
@@ -46,9 +45,7 @@ public class ItemFlagParser {
      * @return имя флага скрытия эффектов зелья, актуальное для текущей версии сервера
      */
     public String potionEffectsFlagName() {
-        return byName("HIDE_POTION_EFFECTS") != null
-                ? "HIDE_POTION_EFFECTS"
-                : "HIDE_ADDITIONAL_TOOLTIP";
+        return byName("HIDE_POTION_EFFECTS") != null ? "HIDE_POTION_EFFECTS" : "HIDE_ADDITIONAL_TOOLTIP";
     }
 
     /**

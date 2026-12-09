@@ -1,12 +1,11 @@
 package ru.loper.suncore.api.menu.impl;
 
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.menu.MenuItem;
 import ru.loper.suncore.api.menu.MenuSettings;
 import ru.loper.suncore.api.menu.button.Button;
-
-import java.util.Objects;
 
 @RequiredArgsConstructor
 public abstract class SyncActionMenu extends AbstractMenu {
@@ -24,8 +23,7 @@ public abstract class SyncActionMenu extends AbstractMenu {
 
     @Override
     public void getItemsAndButtons() {
-        menuSettings.getDecoration()
-                .forEach(this::addDecorItems);
+        menuSettings.getDecoration().forEach(this::addDecorItems);
 
         onLoad();
 

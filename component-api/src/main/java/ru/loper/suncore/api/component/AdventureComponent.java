@@ -1,5 +1,10 @@
 package ru.loper.suncore.api.component;
 
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.platform.bukkit.BukkitAudiences;
@@ -14,12 +19,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.LinkedHashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 @UtilityClass
 public class AdventureComponent {
@@ -180,7 +179,8 @@ public class AdventureComponent {
             return null;
         }
 
-        String key = placeholder.trim()
+        String key = placeholder
+                .trim()
                 .replaceFirst("^\\{", "")
                 .replaceFirst("}$", "")
                 .toLowerCase(Locale.ROOT);
@@ -197,7 +197,8 @@ public class AdventureComponent {
         char[] characters = textToTranslate.toCharArray();
 
         for (int i = 0; i < characters.length - 1; i++) {
-            if (characters[i] == altColorChar && "0123456789AaBbCcDdEeFfKkLlMmNnOoRrXx".indexOf(characters[i + 1]) > -1) {
+            if (characters[i] == altColorChar
+                    && "0123456789AaBbCcDdEeFfKkLlMmNnOoRrXx".indexOf(characters[i + 1]) > -1) {
                 characters[i] = 167;
                 characters[i + 1] = Character.toLowerCase(characters[i + 1]);
             }

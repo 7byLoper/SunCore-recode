@@ -1,5 +1,6 @@
 package ru.loper.suncore.api.menu;
 
+import java.lang.reflect.Method;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -11,8 +12,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.colorize.ComponentColorize;
 import ru.loper.suncore.api.colorize.TextFormatter;
-
-import java.lang.reflect.Method;
 
 /**
  * Создание инвентарей с заголовком, отрендеренным через {@link TextFormatter}.
@@ -28,8 +27,8 @@ public class InventoryFactory {
     private static volatile Method componentFactory;
     private static volatile boolean componentFactoryResolved;
 
-    public Inventory create(@NotNull InventoryHolder holder, int size,
-                            @Nullable OfflinePlayer viewer, @Nullable String title) {
+    public Inventory create(
+            @NotNull InventoryHolder holder, int size, @Nullable OfflinePlayer viewer, @Nullable String title) {
         return create(holder, size, TextFormatter.component(viewer, title));
     }
 
@@ -51,12 +50,15 @@ public class InventoryFactory {
         return Bukkit.createInventory(holder, safeSize, ComponentColorize.convertLegacyString(title));
     }
 
-    public Inventory create(@NotNull InventoryHolder holder, @NotNull InventoryType type,
-                            @Nullable OfflinePlayer viewer, @Nullable String title) {
+    public Inventory create(
+            @NotNull InventoryHolder holder,
+            @NotNull InventoryType type,
+            @Nullable OfflinePlayer viewer,
+            @Nullable String title) {
         Component rendered = TextFormatter.component(viewer, title);
         try {
-            Method factory = Bukkit.class.getMethod("createInventory",
-                    InventoryHolder.class, InventoryType.class, Component.class);
+            Method factory = Bukkit.class.getMethod(
+                    "createInventory", InventoryHolder.class, InventoryType.class, Component.class);
             Object created = factory.invoke(null, holder, type, rendered);
             if (created instanceof Inventory inventory) {
                 return inventory;
@@ -90,8 +92,8 @@ public class InventoryFactory {
             }
 
             try {
-                componentFactory = Bukkit.class.getMethod("createInventory",
-                        InventoryHolder.class, int.class, Component.class);
+                componentFactory =
+                        Bukkit.class.getMethod("createInventory", InventoryHolder.class, int.class, Component.class);
             } catch (NoSuchMethodException | LinkageError ignored) {
                 componentFactory = null;
             }

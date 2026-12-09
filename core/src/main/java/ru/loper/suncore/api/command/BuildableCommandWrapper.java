@@ -1,9 +1,8 @@
 package ru.loper.suncore.api.command;
 
+import java.util.List;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 public record BuildableCommandWrapper(BuildableCommand command, List<String> aliases, String permission) {
     public boolean hasPermission(@NotNull CommandSender sender) {

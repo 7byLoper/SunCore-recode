@@ -1,5 +1,10 @@
 package ru.loper.suncore.api.colorize;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.experimental.UtilityClass;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
@@ -13,12 +18,6 @@ import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.CoreService;
 import ru.loper.suncore.api.placeholder.PlaceholderService;
 import ru.loper.suncore.api.scheduler.SchedulerServices;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Единая точка рендера текста для плагинов Sun*.
@@ -36,9 +35,6 @@ public class TextFormatter {
     private static final int MAX_PLACEHOLDER_PASSES = 4;
     private static final Set<Integer> INVALID_TEXT_WARNINGS = ConcurrentHashMap.newKeySet();
 
-    /**
-     * Прогоняет строку через внешние резолверы и PlaceholderAPI, но не парсит MiniMessage.
-     */
     public String placeholders(@Nullable OfflinePlayer player, @Nullable String input) {
         if (input == null || input.isEmpty()) {
             return "";
@@ -71,11 +67,6 @@ public class TextFormatter {
         return placeholders(player, replace(input, replacements));
     }
 
-    /**
-     * Безопасно парсит MiniMessage/legacy, но намеренно НЕ вызывает PlaceholderAPI.
-     * Используется для шаблонов, которые сохраняются как Component и будут окончательно
-     * отрендерены позже под конкретного viewer.
-     */
     public Component componentRaw(@Nullable String input) {
         return parseComponent(input == null ? "" : input);
     }
@@ -95,8 +86,8 @@ public class TextFormatter {
         return input.stream().map(line -> component(player, line)).toList();
     }
 
-    public List<Component> components(@Nullable OfflinePlayer player, @Nullable List<String> input,
-                                      Map<String, ?> replacements) {
+    public List<Component> components(
+            @Nullable OfflinePlayer player, @Nullable List<String> input, Map<String, ?> replacements) {
         if (input == null || input.isEmpty()) {
             return List.of();
         }
@@ -120,9 +111,6 @@ public class TextFormatter {
             return;
         }
 
-        // PlaceholderAPI expansions and CommandSender#sendMessage may touch Bukkit state.
-        // Future callbacks are allowed to call this helper: the actual rendering is
-        // deferred to the server thread instead of leaking Bukkit work into DB workers.
         if (!Bukkit.isPrimaryThread()) {
             Plugin core = Bukkit.getPluginManager().getPlugin("SunCore");
             if (core != null && core.isEnabled()) {
@@ -143,15 +131,10 @@ public class TextFormatter {
         try {
             sender.sendMessage(component(context, input));
         } catch (NoSuchMethodError | AbstractMethodError error) {
-            // Совместимость со старыми Bukkit/Paper, где CommandSender Adventure API отсутствует.
             sender.sendMessage(legacy(context, input));
         }
     }
 
-    /**
-     * Отправляет сообщение с локальными заменами. Основной способ отвечать из команд:
-     * {@code TextFormatter.send(sender, messages.getGiveSuccess(), Map.of("player", target.getName()))}.
-     */
     public void send(CommandSender sender, @Nullable String input, Map<String, ?> replacements) {
         send(sender, replace(input, replacements));
     }
@@ -170,9 +153,6 @@ public class TextFormatter {
         input.forEach(line -> send(sender, line, replacements));
     }
 
-    /**
-     * Подставляет локальные значения в оба поддерживаемых синтаксиса: {@code {key}} и {@code %key%}.
-     */
     public String replace(@Nullable String input, Map<String, ?> replacements) {
         if (input == null || input.isEmpty() || replacements == null || replacements.isEmpty()) {
             return input == null ? "" : input;
@@ -184,10 +164,9 @@ public class TextFormatter {
             if (key == null || key.isEmpty()) {
                 continue;
             }
+
             String value = String.valueOf(entry.getValue() == null ? "" : entry.getValue());
-            rendered = rendered
-                    .replace("{" + key + "}", value)
-                    .replace("%" + key + "%", value);
+            rendered = rendered.replace("{" + key + "}", value).replace("%" + key + "%", value);
         }
         return rendered;
     }
@@ -207,13 +186,13 @@ public class TextFormatter {
         try {
             return ComponentColorize.fromMiniMessages(rendered);
         } catch (RuntimeException exception) {
-            int warningKey = 31 * rendered.hashCode() + exception.getClass().getName().hashCode();
+            int warningKey =
+                    31 * rendered.hashCode() + exception.getClass().getName().hashCode();
             if (INVALID_TEXT_WARNINGS.add(warningKey)) {
                 try {
-                    Bukkit.getLogger().warning(
-                            "[SunCore] Некорректный MiniMessage. Строка отправлена без форматирования: "
-                                    + exception.getMessage()
-                    );
+                    Bukkit.getLogger()
+                            .warning("[SunCore] Некорректный MiniMessage. Строка отправлена без форматирования: "
+                                    + exception.getMessage());
                 } catch (RuntimeException ignored) {
                     // Сервер уже может находиться в процессе остановки.
                 }

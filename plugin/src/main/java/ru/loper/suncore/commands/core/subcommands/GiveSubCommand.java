@@ -46,7 +46,9 @@ public class GiveSubCommand implements BuildableCommand {
         }
 
         giveOrDrop(player, itemBuilder, amount);
-        TextFormatter.send(sender, configManager.getMessagesSettings().getGiveSuccess(),
+        TextFormatter.send(
+                sender,
+                configManager.getMessagesSettings().getGiveSuccess(),
                 Map.of("item", args[1], "player", player.getName(), "amount", amount));
     }
 
@@ -61,7 +63,9 @@ public class GiveSubCommand implements BuildableCommand {
             stack.setAmount(size);
             remaining -= size;
 
-            player.getInventory().addItem(stack).values()
+            player.getInventory()
+                    .addItem(stack)
+                    .values()
                     .forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
         }
     }
@@ -98,8 +102,7 @@ public class GiveSubCommand implements BuildableCommand {
     @Override
     public List<String> tabComplete(@NotNull CommandSender sender, String[] args) {
         if (args.length == 2) {
-            return configManager.getCustomItems().keySet()
-                    .stream()
+            return configManager.getCustomItems().keySet().stream()
                     .filter(s -> s.toLowerCase().startsWith(args[1].toLowerCase()))
                     .toList();
         }

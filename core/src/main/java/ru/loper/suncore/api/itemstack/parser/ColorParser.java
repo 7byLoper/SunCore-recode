@@ -30,10 +30,7 @@ public class ColorParser {
             }
 
             return Color.fromRGB(
-                    Integer.parseInt(rgb[0].trim()),
-                    Integer.parseInt(rgb[1].trim()),
-                    Integer.parseInt(rgb[2].trim())
-            );
+                    Integer.parseInt(rgb[0].trim()), Integer.parseInt(rgb[1].trim()), Integer.parseInt(rgb[2].trim()));
         } catch (IllegalArgumentException exception) {
             Bukkit.getLogger().warning("Неверный цвет '" + colorString + "': " + exception.getMessage());
             return null;

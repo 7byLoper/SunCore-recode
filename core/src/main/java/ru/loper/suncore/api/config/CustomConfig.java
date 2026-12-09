@@ -1,5 +1,8 @@
 package ru.loper.suncore.api.config;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.logging.Level;
 import lombok.Data;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
@@ -8,10 +11,6 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import ru.loper.suncore.api.colorize.StringColorize;
-
-import java.io.File;
-import java.io.IOException;
-import java.util.logging.Level;
 
 @Data
 public class CustomConfig {
@@ -86,11 +85,11 @@ public class CustomConfig {
         try {
             config.load(file);
         } catch (IOException e) {
-            Bukkit.getLogger().log(Level.WARNING, "Ошибка чтения конфига {0}: {1}",
-                    new Object[]{name, e.getMessage()});
+            Bukkit.getLogger()
+                    .log(Level.WARNING, "Ошибка чтения конфига {0}: {1}", new Object[] {name, e.getMessage()});
         } catch (InvalidConfigurationException e) {
-            Bukkit.getLogger().log(Level.WARNING, "Некорректный формат конфига {0}: {1}",
-                    new Object[]{name, e.getMessage()});
+            Bukkit.getLogger()
+                    .log(Level.WARNING, "Некорректный формат конфига {0}: {1}", new Object[] {name, e.getMessage()});
         }
     }
 

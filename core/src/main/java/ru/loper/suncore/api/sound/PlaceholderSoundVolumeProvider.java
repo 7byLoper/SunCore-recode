@@ -1,10 +1,9 @@
 package ru.loper.suncore.api.sound;
 
+import java.util.Locale;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import ru.loper.suncore.api.colorize.TextFormatter;
-
-import java.util.Locale;
 
 /**
  * Готовая реализация {@link SoundVolumeProvider} поверх плейсхолдера.
@@ -42,7 +41,8 @@ public final class PlaceholderSoundVolumeProvider implements SoundVolumeProvider
         }
 
         try {
-            String normalized = rendered.trim().toLowerCase(Locale.ROOT).replace("%", "").replace(',', '.');
+            String normalized =
+                    rendered.trim().toLowerCase(Locale.ROOT).replace("%", "").replace(',', '.');
             return Float.parseFloat(normalized) / scale;
         } catch (NumberFormatException ignored) {
             return 1.0F;

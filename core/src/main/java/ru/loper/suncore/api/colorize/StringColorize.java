@@ -1,12 +1,11 @@
 package ru.loper.suncore.api.colorize;
 
-import lombok.experimental.UtilityClass;
-import net.md_5.bungee.api.ChatColor;
-
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
+import lombok.experimental.UtilityClass;
+import net.md_5.bungee.api.ChatColor;
 
 @UtilityClass
 public class StringColorize {
@@ -31,9 +30,7 @@ public class StringColorize {
             return messages;
         }
 
-        return messages.stream()
-                .map(StringColorize::parse)
-                .toList();
+        return messages.stream().map(StringColorize::parse).toList();
     }
 
     public String convertMinecraftColorCodes(String input) {
@@ -96,7 +93,8 @@ public class StringColorize {
         StringBuilder builder = new StringBuilder(message.length());
         while (matcher.find()) {
             String hex = matcher.group(1);
-            matcher.appendReplacement(builder, Matcher.quoteReplacement(ChatColor.of("#" + hex).toString()));
+            matcher.appendReplacement(
+                    builder, Matcher.quoteReplacement(ChatColor.of("#" + hex).toString()));
         }
         matcher.appendTail(builder);
         return builder.toString();

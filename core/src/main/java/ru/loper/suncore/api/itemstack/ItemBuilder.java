@@ -1,6 +1,13 @@
 package ru.loper.suncore.api.itemstack;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Material;
@@ -26,13 +33,6 @@ import ru.loper.suncore.api.itemstack.parser.ItemConfigParser;
 import ru.loper.suncore.api.itemstack.parser.ItemFlagParser;
 import ru.loper.suncore.api.itemstack.parser.PotionParser;
 import ru.loper.suncore.api.itemstack.parser.SlotGroup;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
 
 /**
  * Fluent-обёртка над {@link ItemStack}.
@@ -266,21 +266,21 @@ public class ItemBuilder {
     public ItemBuilder name(@Nullable String name, @Nullable OfflinePlayer player) {
         ItemMeta meta = meta();
         if (meta == null || name == null) return this;
-        meta.displayName(TextFormatter.component(player, name));
+        meta.displayName(itemText(TextFormatter.component(player, name)));
         return meta(meta);
     }
 
     public ItemBuilder name(@Nullable String name, @Nullable OfflinePlayer player, Map<String, ?> replacements) {
         ItemMeta meta = meta();
         if (meta == null || name == null) return this;
-        meta.displayName(TextFormatter.component(player, name, replacements));
+        meta.displayName(itemText(TextFormatter.component(player, name, replacements)));
         return meta(meta);
     }
 
     public ItemBuilder name(@Nullable Component name) {
         ItemMeta meta = meta();
         if (meta == null || name == null) return this;
-        meta.displayName(name);
+        meta.displayName(itemText(name));
         return meta(meta);
     }
 
@@ -304,14 +304,18 @@ public class ItemBuilder {
     public ItemBuilder lore(@Nullable List<String> lore, @Nullable OfflinePlayer player) {
         ItemMeta meta = meta();
         if (meta == null || lore == null) return this;
-        meta.lore(TextFormatter.components(player, lore));
+        meta.lore(TextFormatter.components(player, lore).stream()
+                .map(this::itemText)
+                .toList());
         return meta(meta);
     }
 
     public ItemBuilder lore(@Nullable List<String> lore, @Nullable OfflinePlayer player, Map<String, ?> replacements) {
         ItemMeta meta = meta();
         if (meta == null || lore == null) return this;
-        meta.lore(TextFormatter.components(player, lore, replacements));
+        meta.lore(TextFormatter.components(player, lore, replacements).stream()
+                .map(this::itemText)
+                .toList());
         return meta(meta);
     }
 
@@ -322,7 +326,7 @@ public class ItemBuilder {
     public ItemBuilder componentLore(@Nullable List<Component> lore) {
         ItemMeta meta = meta();
         if (meta == null || lore == null) return this;
-        meta.lore(lore.stream().filter(Objects::nonNull).toList());
+        meta.lore(lore.stream().filter(Objects::nonNull).map(this::itemText).toList());
         return meta(meta);
     }
 
@@ -347,7 +351,9 @@ public class ItemBuilder {
     }
 
     public ItemBuilder addComponentLore(@Nullable List<Component> lore) {
-        return lore == null ? this : insertLore(lore.stream().filter(Objects::nonNull).toList(), false);
+        return lore == null
+                ? this
+                : insertLore(lore.stream().filter(Objects::nonNull).toList(), false);
     }
 
     public ItemBuilder addLoreAbove(@Nullable String... lore) {
@@ -363,7 +369,9 @@ public class ItemBuilder {
     }
 
     public ItemBuilder addComponentLoreAbove(@Nullable List<Component> lore) {
-        return lore == null ? this : insertLore(lore.stream().filter(Objects::nonNull).toList(), true);
+        return lore == null
+                ? this
+                : insertLore(lore.stream().filter(Objects::nonNull).toList(), true);
     }
 
     public <T, Z> ItemBuilder namespacedKey(NamespacedKey key, PersistentDataType<T, Z> type, Z value) {
@@ -404,7 +412,7 @@ public class ItemBuilder {
     private List<Component> renderLore(@Nullable OfflinePlayer player, List<String> lore) {
         return lore.stream()
                 .filter(Objects::nonNull)
-                .map(line -> TextFormatter.component(player, line))
+                .map(line -> itemText(TextFormatter.component(player, line)))
                 .toList();
     }
 
@@ -413,19 +421,23 @@ public class ItemBuilder {
         if (meta == null || lore.isEmpty()) return this;
 
         List<Component> current = componentLore();
+        List<Component> renderedLore = lore.stream().map(this::itemText).toList();
         if (above) {
-            current.addAll(0, lore);
+            current.addAll(0, renderedLore);
         } else {
-            current.addAll(lore);
+            current.addAll(renderedLore);
         }
         meta.lore(current);
         return meta(meta);
     }
 
+    private Component itemText(Component component) {
+        return component.decoration(TextDecoration.ITALIC, false);
+    }
+
     private void applyAttribute(ItemMeta meta, AttributeData data) {
-        NamespacedKey baseKey = data.key() != null
-                ? data.key()
-                : new NamespacedKey("suncore", "item_attribute/" + UUID.randomUUID());
+        NamespacedKey baseKey =
+                data.key() != null ? data.key() : new NamespacedKey("suncore", "item_attribute/" + UUID.randomUUID());
 
         AttributeModifier modern = AttributeParser.createModernModifier(baseKey, data);
         if (modern != null) {
@@ -435,8 +447,9 @@ public class ItemBuilder {
 
         List<EquipmentSlot> slots = data.slotGroup().legacySlots();
         if (slots.isEmpty()) {
-            Bukkit.getLogger().warning("Слот '" + data.slotGroup().configName()
-                    + "' не поддерживается на Minecraft " + Bukkit.getBukkitVersion());
+            Bukkit.getLogger()
+                    .warning("Слот '" + data.slotGroup().configName() + "' не поддерживается на Minecraft "
+                            + Bukkit.getBukkitVersion());
             return;
         }
 
@@ -444,8 +457,8 @@ public class ItemBuilder {
         for (EquipmentSlot slot : slots) {
             NamespacedKey modifierKey = baseKey;
             if (slots.size() > 1) {
-                NamespacedKey suffixed = NamespacedKey.fromString(
-                        baseKey.getNamespace() + ":" + baseKey.getKey() + "/" + index++);
+                NamespacedKey suffixed =
+                        NamespacedKey.fromString(baseKey.getNamespace() + ":" + baseKey.getKey() + "/" + index++);
                 if (suffixed != null) {
                     modifierKey = suffixed;
                 }
@@ -462,8 +475,9 @@ public class ItemBuilder {
         try {
             meta.addAttributeModifier(attribute, modifier);
         } catch (IllegalArgumentException exception) {
-            Bukkit.getLogger().warning("Не удалось добавить атрибут " + AttributeParser.serializeAttributeKey(attribute)
-                    + " с id " + modifierId + ": " + exception.getMessage());
+            Bukkit.getLogger()
+                    .warning("Не удалось добавить атрибут " + AttributeParser.serializeAttributeKey(attribute)
+                            + " с id " + modifierId + ": " + exception.getMessage());
         }
     }
 
@@ -478,8 +492,11 @@ public class ItemBuilder {
         private final AttributeModifier.Operation operation;
         private final double value;
 
-        public AttributeData(@Nullable EquipmentSlot slot, Attribute attribute,
-                             AttributeModifier.Operation operation, double value) {
+        public AttributeData(
+                @Nullable EquipmentSlot slot,
+                Attribute attribute,
+                AttributeModifier.Operation operation,
+                double value) {
             this(null, SlotGroup.fromSlot(slot), attribute, operation, value);
         }
 
@@ -487,8 +504,12 @@ public class ItemBuilder {
             this(slot, attribute, AttributeModifier.Operation.ADD_NUMBER, value);
         }
 
-        public AttributeData(@Nullable NamespacedKey key, @Nullable SlotGroup slotGroup, Attribute attribute,
-                             @Nullable AttributeModifier.Operation operation, double value) {
+        public AttributeData(
+                @Nullable NamespacedKey key,
+                @Nullable SlotGroup slotGroup,
+                Attribute attribute,
+                @Nullable AttributeModifier.Operation operation,
+                double value) {
             this.key = key;
             this.slotGroup = slotGroup == null ? SlotGroup.ANY : slotGroup;
             this.slot = this.slotGroup.exactSlot();

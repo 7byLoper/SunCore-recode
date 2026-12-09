@@ -1,5 +1,13 @@
 package ru.loper.suncore.api.itemstack.parser;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
@@ -10,15 +18,6 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
 import org.jetbrains.annotations.Nullable;
-
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 /**
  * Разбор и сохранение зельевой части предмета.
@@ -84,8 +83,7 @@ public class PotionParser {
                     amplifier,
                     ConfigValues.toBoolean(map.get("ambient"), false),
                     ConfigValues.toBoolean(map.get("particles"), true),
-                    ConfigValues.toBoolean(map.get("icon"), true)
-            );
+                    ConfigValues.toBoolean(map.get("icon"), true));
         } catch (RuntimeException exception) {
             Bukkit.getLogger().warning("Ошибка при разборе эффекта " + rawEffect + ": " + exception.getMessage());
             return null;
@@ -123,8 +121,7 @@ public class PotionParser {
                     Integer.parseInt(parts[typeEnd + 1]),
                     extended && Boolean.parseBoolean(parts[typeEnd + 2]),
                     !extended || Boolean.parseBoolean(parts[typeEnd + 3]),
-                    !extended || Boolean.parseBoolean(parts[typeEnd + 4])
-            );
+                    !extended || Boolean.parseBoolean(parts[typeEnd + 4]));
         } catch (RuntimeException exception) {
             Bukkit.getLogger().warning("Ошибка при разборе эффекта '" + effectString + "': " + exception.getMessage());
             return null;
@@ -136,25 +133,25 @@ public class PotionParser {
             return null;
         }
 
-        String normalized = effectName.trim().toLowerCase(Locale.ROOT)
-                .replace(' ', '_')
-                .replace('-', '_');
+        String normalized =
+                effectName.trim().toLowerCase(Locale.ROOT).replace(' ', '_').replace('-', '_');
         if (normalized.startsWith("minecraft:")) {
             normalized = normalized.substring("minecraft:".length());
         }
 
-        String legacyName = switch (normalized) {
-            case "slowness" -> "SLOW";
-            case "haste" -> "FAST_DIGGING";
-            case "mining_fatigue" -> "SLOW_DIGGING";
-            case "strength" -> "INCREASE_DAMAGE";
-            case "instant_health" -> "HEAL";
-            case "instant_damage" -> "HARM";
-            case "jump_boost" -> "JUMP";
-            case "nausea" -> "CONFUSION";
-            case "resistance" -> "DAMAGE_RESISTANCE";
-            default -> normalized.toUpperCase(Locale.ROOT);
-        };
+        String legacyName =
+                switch (normalized) {
+                    case "slowness" -> "SLOW";
+                    case "haste" -> "FAST_DIGGING";
+                    case "mining_fatigue" -> "SLOW_DIGGING";
+                    case "strength" -> "INCREASE_DAMAGE";
+                    case "instant_health" -> "HEAL";
+                    case "instant_damage" -> "HARM";
+                    case "jump_boost" -> "JUMP";
+                    case "nausea" -> "CONFUSION";
+                    case "resistance" -> "DAMAGE_RESISTANCE";
+                    default -> normalized.toUpperCase(Locale.ROOT);
+                };
 
         PotionEffectType byName = PotionEffectType.getByName(legacyName);
         if (byName != null) {
@@ -201,7 +198,7 @@ public class PotionParser {
         }
 
         try {
-            Method setBasePotionType = potionMeta.getClass().getMethod("setBasePotionType", PotionType.class);
+            Method setBasePotionType = PotionMeta.class.getMethod("setBasePotionType", PotionType.class);
             PotionType modernType = parseType(rawType);
             if (modernType != null) {
                 setBasePotionType.invoke(potionMeta, modernType);
@@ -209,13 +206,15 @@ public class PotionParser {
             }
         } catch (NoSuchMethodException ignored) {
         } catch (ReflectiveOperationException exception) {
-            Bukkit.getLogger().warning("Не удалось установить potion_type '" + rawType + "': " + exception.getMessage());
+            Bukkit.getLogger()
+                    .warning("Не удалось установить potion_type '" + rawType + "': " + exception.getMessage());
             return;
         }
 
         LegacyPotionSpec spec = parseLegacySpec(rawType);
         if (spec == null) {
-            Bukkit.getLogger().warning("Неизвестный potion_type для версии " + Bukkit.getBukkitVersion() + ": " + rawType);
+            Bukkit.getLogger()
+                    .warning("Неизвестный potion_type для версии " + Bukkit.getBukkitVersion() + ": " + rawType);
             return;
         }
 
@@ -232,12 +231,15 @@ public class PotionParser {
         }
 
         if (section.contains("potion_duration_scale")) {
-            ConfigValues.invokeOptional(potionMeta, "setDurationScale", new Class<?>[]{float.class},
-                    (float) section.getDouble("potion_duration_scale"));
+            ConfigValues.invokeOptional(potionMeta, "setDurationScale", new Class<?>[] {float.class}, (float)
+                    section.getDouble("potion_duration_scale"));
         }
 
         if (section.contains("potion_custom_name")) {
-            ConfigValues.invokeOptional(potionMeta, "setCustomName", new Class<?>[]{String.class},
+            ConfigValues.invokeOptional(
+                    potionMeta,
+                    "setCustomName",
+                    new Class<?>[] {String.class},
                     section.getString("potion_custom_name"));
         }
 
@@ -250,23 +252,29 @@ public class PotionParser {
         section.set("potion_type", baseTypeName(potionMeta));
 
         Object hasDurationScale = ConfigValues.invokeOptional(potionMeta, "hasDurationScale", new Class<?>[0]);
-        section.set("potion_duration_scale", Boolean.TRUE.equals(hasDurationScale)
-                ? ConfigValues.invokeOptional(potionMeta, "getDurationScale", new Class<?>[0])
-                : null);
+        section.set(
+                "potion_duration_scale",
+                Boolean.TRUE.equals(hasDurationScale)
+                        ? ConfigValues.invokeOptional(potionMeta, "getDurationScale", new Class<?>[0])
+                        : null);
 
         Object hasCustomName = ConfigValues.invokeOptional(potionMeta, "hasCustomName", new Class<?>[0]);
-        section.set("potion_custom_name", Boolean.TRUE.equals(hasCustomName)
-                ? ConfigValues.invokeOptional(potionMeta, "getCustomName", new Class<?>[0])
-                : null);
+        section.set(
+                "potion_custom_name",
+                Boolean.TRUE.equals(hasCustomName)
+                        ? ConfigValues.invokeOptional(potionMeta, "getCustomName", new Class<?>[0])
+                        : null);
 
         if (!potionMeta.hasCustomEffects()) {
             section.set("effects", null);
             return;
         }
 
-        section.set("effects", potionMeta.getCustomEffects().stream()
-                .map(PotionParser::serializeEffect)
-                .toList());
+        section.set(
+                "effects",
+                potionMeta.getCustomEffects().stream()
+                        .map(PotionParser::serializeEffect)
+                        .toList());
     }
 
     public void clear(ConfigurationSection section) {
@@ -296,14 +304,15 @@ public class PotionParser {
         } catch (IllegalArgumentException ignored) {
         }
 
-        String modernAlias = switch (name) {
-            case "SPEED" -> "SWIFTNESS";
-            case "JUMP" -> "LEAPING";
-            case "INSTANT_HEAL" -> "HEALING";
-            case "INSTANT_DAMAGE" -> "HARMING";
-            case "REGEN" -> "REGENERATION";
-            default -> name;
-        };
+        String modernAlias =
+                switch (name) {
+                    case "SPEED" -> "SWIFTNESS";
+                    case "JUMP" -> "LEAPING";
+                    case "INSTANT_HEAL" -> "HEALING";
+                    case "INSTANT_DAMAGE" -> "HARMING";
+                    case "REGEN" -> "REGENERATION";
+                    default -> name;
+                };
 
         try {
             return PotionType.valueOf(modernAlias);
@@ -313,12 +322,9 @@ public class PotionParser {
     }
 
     private String normalizeTypeName(String potionTypeName) {
-        String normalized = potionTypeName.trim().toUpperCase(Locale.ROOT)
-                .replace('-', '_')
-                .replace(' ', '_');
-        return normalized.startsWith("MINECRAFT:")
-                ? normalized.substring("MINECRAFT:".length())
-                : normalized;
+        String normalized =
+                potionTypeName.trim().toUpperCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
+        return normalized.startsWith("MINECRAFT:") ? normalized.substring("MINECRAFT:".length()) : normalized;
     }
 
     private @Nullable LegacyPotionSpec parseLegacySpec(String rawType) {
@@ -360,9 +366,9 @@ public class PotionParser {
 
     private @Nullable String baseTypeName(PotionMeta potionMeta) {
         try {
-            Method hasBasePotionType = potionMeta.getClass().getMethod("hasBasePotionType");
+            Method hasBasePotionType = PotionMeta.class.getMethod("hasBasePotionType");
             if (Boolean.TRUE.equals(hasBasePotionType.invoke(potionMeta))) {
-                Method getBasePotionType = potionMeta.getClass().getMethod("getBasePotionType");
+                Method getBasePotionType = PotionMeta.class.getMethod("getBasePotionType");
                 Object type = getBasePotionType.invoke(potionMeta);
                 if (type instanceof PotionType potionType) {
                     return "minecraft:" + potionType.name().toLowerCase(Locale.ROOT);
@@ -379,14 +385,15 @@ public class PotionParser {
                 return null;
             }
 
-            String base = switch (data.getType().name()) {
-                case "SPEED" -> "swiftness";
-                case "JUMP" -> "leaping";
-                case "INSTANT_HEAL" -> "healing";
-                case "INSTANT_DAMAGE" -> "harming";
-                case "REGEN" -> "regeneration";
-                default -> data.getType().name().toLowerCase(Locale.ROOT);
-            };
+            String base =
+                    switch (data.getType().name()) {
+                        case "SPEED" -> "swiftness";
+                        case "JUMP" -> "leaping";
+                        case "INSTANT_HEAL" -> "healing";
+                        case "INSTANT_DAMAGE" -> "harming";
+                        case "REGEN" -> "regeneration";
+                        default -> data.getType().name().toLowerCase(Locale.ROOT);
+                    };
 
             if (data.isExtended()) {
                 base = "long_" + base;
@@ -412,7 +419,7 @@ public class PotionParser {
 
     private String serializeEffectType(PotionEffectType type) {
         try {
-            Method getKey = type.getClass().getMethod("getKey");
+            Method getKey = PotionEffectType.class.getMethod("getKey");
             Object key = getKey.invoke(type);
             if (key instanceof NamespacedKey namespacedKey) {
                 return namespacedKey.toString();
@@ -425,21 +432,21 @@ public class PotionParser {
             return "minecraft:unknown";
         }
 
-        String modern = switch (name.toUpperCase(Locale.ROOT)) {
-            case "SLOW" -> "slowness";
-            case "FAST_DIGGING" -> "haste";
-            case "SLOW_DIGGING" -> "mining_fatigue";
-            case "INCREASE_DAMAGE" -> "strength";
-            case "HEAL" -> "instant_health";
-            case "HARM" -> "instant_damage";
-            case "JUMP" -> "jump_boost";
-            case "CONFUSION" -> "nausea";
-            case "DAMAGE_RESISTANCE" -> "resistance";
-            default -> name.toLowerCase(Locale.ROOT);
-        };
+        String modern =
+                switch (name.toUpperCase(Locale.ROOT)) {
+                    case "SLOW" -> "slowness";
+                    case "FAST_DIGGING" -> "haste";
+                    case "SLOW_DIGGING" -> "mining_fatigue";
+                    case "INCREASE_DAMAGE" -> "strength";
+                    case "HEAL" -> "instant_health";
+                    case "HARM" -> "instant_damage";
+                    case "JUMP" -> "jump_boost";
+                    case "CONFUSION" -> "nausea";
+                    case "DAMAGE_RESISTANCE" -> "resistance";
+                    default -> name.toLowerCase(Locale.ROOT);
+                };
         return "minecraft:" + modern;
     }
 
-    private record LegacyPotionSpec(PotionType type, boolean extended, boolean upgraded) {
-    }
+    private record LegacyPotionSpec(PotionType type, boolean extended, boolean upgraded) {}
 }

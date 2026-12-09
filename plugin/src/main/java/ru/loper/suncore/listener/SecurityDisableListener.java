@@ -17,8 +17,10 @@ public class SecurityDisableListener implements Listener {
     @EventHandler
     public void onPluginDisable(PluginDisableEvent event) {
         SecuritySettings settings = configManager.getSecuritySettings();
-        
-        if (settings.isEnable() && settings.isStopIfDisable() && event.getPlugin().equals(plugin)) {
+
+        if (settings.isEnable()
+                && settings.isStopIfDisable()
+                && event.getPlugin().equals(plugin)) {
             Bukkit.shutdown();
         }
     }

@@ -1,24 +1,23 @@
 package ru.loper.suncore.api.utilities;
 
 import com.google.common.primitives.Ints;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.event.inventory.InventoryType;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 @UtilityClass
 public final class VersionHelper {
     public final int CURRENT_VERSION = getCurrentVersion();
 
-    public final String PACKAGE_NAME = Bukkit.getServer().getClass().getPackage().getName();
-    public final String NMS_VERSION = CURRENT_VERSION >= 1205
-            ? ""
-            : PACKAGE_NAME.substring(PACKAGE_NAME.lastIndexOf('.') + 1);
+    public final String PACKAGE_NAME =
+            Bukkit.getServer().getClass().getPackage().getName();
+    public final String NMS_VERSION =
+            CURRENT_VERSION >= 1205 ? "" : PACKAGE_NAME.substring(PACKAGE_NAME.lastIndexOf('.') + 1);
 
     public final boolean IS_ITEM_LEGACY = (CURRENT_VERSION < 1130);
     public final boolean IS_SKULL_OWNER_LEGACY = (CURRENT_VERSION <= 1120);
@@ -33,10 +32,12 @@ public final class VersionHelper {
 
     /** AttributeModifier NamespacedKey + EquipmentSlotGroup API (1.20.5+). */
     public final boolean HAS_EQUIPMENT_SLOT_GROUP = (CURRENT_VERSION >= 1205);
+
     public final boolean HAS_KEYED_ATTRIBUTE_MODIFIERS = (CURRENT_VERSION >= 1205);
 
     /** PotionMeta#setBasePotionType and modern potion variants (1.20.5+). */
     public final boolean HAS_DIRECT_POTION_TYPE = (CURRENT_VERSION >= 1205);
+
     public final boolean HAS_POTION_DURATION_SCALE = (CURRENT_VERSION >= 1205);
 
     public final boolean IS_PAPER = isPaper();
@@ -44,21 +45,34 @@ public final class VersionHelper {
 
     public final boolean IS_COMPONENT = (IS_PAPER && CURRENT_VERSION >= 1165);
 
-    
     private List<InventoryType> CHEST_INVENTORY_TYPES = null;
     private List<InventoryType> VALID_INVENTORY_TYPES = null;
-    
+
     private List<InventoryType> getChestInventoryTypes() {
         if (CHEST_INVENTORY_TYPES != null) {
             return CHEST_INVENTORY_TYPES;
         }
 
         if (CURRENT_VERSION >= 1140) {
-            CHEST_INVENTORY_TYPES = List.of(InventoryType.BARREL, InventoryType.CHEST, InventoryType.CRAFTING, InventoryType.CREATIVE, InventoryType.ENDER_CHEST, InventoryType.LECTERN, InventoryType.MERCHANT, InventoryType.SHULKER_BOX);
+            CHEST_INVENTORY_TYPES = List.of(
+                    InventoryType.BARREL,
+                    InventoryType.CHEST,
+                    InventoryType.CRAFTING,
+                    InventoryType.CREATIVE,
+                    InventoryType.ENDER_CHEST,
+                    InventoryType.LECTERN,
+                    InventoryType.MERCHANT,
+                    InventoryType.SHULKER_BOX);
             return CHEST_INVENTORY_TYPES;
         }
 
-        CHEST_INVENTORY_TYPES = List.of(InventoryType.CHEST, InventoryType.CRAFTING, InventoryType.CREATIVE, InventoryType.ENDER_CHEST, InventoryType.MERCHANT, InventoryType.SHULKER_BOX);
+        CHEST_INVENTORY_TYPES = List.of(
+                InventoryType.CHEST,
+                InventoryType.CRAFTING,
+                InventoryType.CREATIVE,
+                InventoryType.ENDER_CHEST,
+                InventoryType.MERCHANT,
+                InventoryType.SHULKER_BOX);
         return CHEST_INVENTORY_TYPES;
     }
 
@@ -102,7 +116,8 @@ public final class VersionHelper {
     }
 
     private int getCurrentVersion() {
-        Matcher matcher = Pattern.compile("(?<version>\\d+\\.\\d+)(?<patch>\\.\\d+)?").matcher(Bukkit.getBukkitVersion());
+        Matcher matcher =
+                Pattern.compile("(?<version>\\d+\\.\\d+)(?<patch>\\.\\d+)?").matcher(Bukkit.getBukkitVersion());
         StringBuilder stringBuilder = new StringBuilder();
         if (matcher.find()) {
             stringBuilder.append(matcher.group("version").replace(".", ""));
@@ -150,4 +165,3 @@ public final class VersionHelper {
         return Class.forName("org.bukkit.craftbukkit." + NMS_VERSION + "." + name);
     }
 }
-

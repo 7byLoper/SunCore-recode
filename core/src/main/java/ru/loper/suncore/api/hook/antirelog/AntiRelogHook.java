@@ -1,5 +1,6 @@
 package ru.loper.suncore.api.hook.antirelog;
 
+import java.lang.reflect.Method;
 import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -8,8 +9,6 @@ import ru.leymooo.antirelog.config.Settings;
 import ru.leymooo.antirelog.manager.BossbarManager;
 import ru.leymooo.antirelog.manager.PowerUpsManager;
 import ru.leymooo.antirelog.manager.PvPManager;
-
-import java.lang.reflect.Method;
 
 @UtilityClass
 @SuppressWarnings("ALL")

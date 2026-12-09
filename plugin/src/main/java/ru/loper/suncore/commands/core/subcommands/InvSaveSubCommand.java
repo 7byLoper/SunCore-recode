@@ -14,11 +14,7 @@ import ru.loper.suncore.config.settings.MessagesSettings;
 import ru.loper.suncore.manager.SavedInventoryManager;
 import ru.loper.suncore.menu.invsave.InvSaveMenu;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Stream;
 
 @RequiredArgsConstructor
@@ -71,8 +67,8 @@ public class InvSaveSubCommand implements BuildableCommand {
             return;
         }
 
-        ItemStack[] contents = inventoryManager.load(name)
-                .orElseGet(() -> new ItemStack[SavedInventoryManager.INVENTORY_SIZE]);
+        ItemStack[] contents =
+                inventoryManager.load(name).orElseGet(() -> new ItemStack[SavedInventoryManager.INVENTORY_SIZE]);
 
         new InvSaveMenu(name, contents, inventoryManager, messages).show(player);
         TextFormatter.send(sender, messages.getInvSaveCreateOpened(), Map.of("name", name));
@@ -157,12 +153,11 @@ public class InvSaveSubCommand implements BuildableCommand {
 
         int droppedAmount = inventoryManager.give(target, contents.get());
 
-        TextFormatter.send(sender, messages.getInvSaveGiveSuccess(),
-                Map.of("name", name, "player", target.getName()));
+        TextFormatter.send(sender, messages.getInvSaveGiveSuccess(), Map.of("name", name, "player", target.getName()));
 
         if (droppedAmount > 0) {
-            TextFormatter.send(sender, messages.getInvSaveDropped(),
-                    Map.of("amount", droppedAmount, "player", target.getName()));
+            TextFormatter.send(
+                    sender, messages.getInvSaveDropped(), Map.of("amount", droppedAmount, "player", target.getName()));
         }
     }
 
@@ -228,8 +223,7 @@ public class InvSaveSubCommand implements BuildableCommand {
     private List<String> filter(Stream<String> values, String prefix) {
         String normalizedPrefix = prefix.toLowerCase(Locale.ROOT);
 
-        return values
-                .filter(value -> value.toLowerCase(Locale.ROOT).startsWith(normalizedPrefix))
+        return values.filter(value -> value.toLowerCase(Locale.ROOT).startsWith(normalizedPrefix))
                 .sorted(String.CASE_INSENSITIVE_ORDER)
                 .toList();
     }

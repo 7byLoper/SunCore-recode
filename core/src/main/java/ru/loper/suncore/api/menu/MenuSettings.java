@@ -1,5 +1,10 @@
 package ru.loper.suncore.api.menu;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.Data;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -9,12 +14,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.colorize.TextFormatter;
 import ru.loper.suncore.api.itemstack.parser.MaterialParser;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 @Data
 public class MenuSettings {
@@ -36,7 +35,8 @@ public class MenuSettings {
             for (String key : decorSection.getKeys(false)) {
                 Material material = MaterialParser.parse(key);
                 if (material == Material.AIR) {
-                    Bukkit.getLogger().warning("Некорректный материал декорации в " + section.getCurrentPath() + ": " + key);
+                    Bukkit.getLogger()
+                            .warning("Некорректный материал декорации в " + section.getCurrentPath() + ": " + key);
                     continue;
                 }
                 decoration.put(material, decorSection.getIntegerList(key));

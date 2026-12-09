@@ -1,5 +1,8 @@
 package ru.loper.suncore.api.sound;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -9,10 +12,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.CoreService;
 import ru.loper.suncore.api.scheduler.SchedulerServices;
-
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Общий проигрыватель звуков с персональным коэффициентом громкости.
@@ -187,6 +186,5 @@ public class SoundPlayer {
         }
     }
 
-    private record CachedVolume(float multiplier, long expiresAt) {
-    }
+    private record CachedVolume(float multiplier, long expiresAt) {}
 }

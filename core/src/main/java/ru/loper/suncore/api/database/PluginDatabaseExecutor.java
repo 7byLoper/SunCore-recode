@@ -1,8 +1,5 @@
 package ru.loper.suncore.api.database;
 
-import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.java.JavaPlugin;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
@@ -16,6 +13,8 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Bounded database executor per plugin. SQL never falls back to the Bukkit main thread.
@@ -31,8 +30,7 @@ public final class PluginDatabaseExecutor {
     private static final Map<Plugin, ExecutorService> EXECUTORS = new ConcurrentHashMap<>();
     private static final Map<Plugin, ExecutorService> OVERFLOW_EXECUTORS = new ConcurrentHashMap<>();
 
-    private PluginDatabaseExecutor() {
-    }
+    private PluginDatabaseExecutor() {}
 
     public static ExecutorService get(Class<?> pluginClass) {
         Plugin plugin = JavaPlugin.getProvidingPlugin(pluginClass);
@@ -59,8 +57,7 @@ public final class PluginDatabaseExecutor {
                 TimeUnit.MILLISECONDS,
                 new ArrayBlockingQueue<>(QUEUE_CAPACITY),
                 new DatabaseThreadFactory(plugin, plugin.getName() + "-Database-"),
-                new BackpressurePolicy(plugin)
-        );
+                new BackpressurePolicy(plugin));
     }
 
     private static ExecutorService overflow(Plugin plugin) {
@@ -72,8 +69,7 @@ public final class PluginDatabaseExecutor {
                     TimeUnit.SECONDS,
                     new ArrayBlockingQueue<>(OVERFLOW_QUEUE_CAPACITY),
                     new DatabaseThreadFactory(plugin, plugin.getName() + "-DatabaseOverflow-"),
-                    new ThreadPoolExecutor.AbortPolicy()
-            );
+                    new ThreadPoolExecutor.AbortPolicy());
             executor.allowCoreThreadTimeOut(true);
             return executor;
         });
@@ -151,18 +147,17 @@ public final class PluginDatabaseExecutor {
             long now = System.currentTimeMillis();
             long previous = lastWarning.get();
             if (now - previous >= WARNING_INTERVAL_MILLIS && lastWarning.compareAndSet(previous, now)) {
-                plugin.getLogger().warning(
-                        "Очередь БД переполнена (" + QUEUE_CAPACITY + "). Задачи временно перенесены в аварийный async executor."
-                );
+                plugin.getLogger()
+                        .warning("Очередь БД переполнена (" + QUEUE_CAPACITY
+                                + "). Задачи временно перенесены в аварийный async executor.");
             }
 
             try {
                 overflow(plugin).execute(runnable);
             } catch (RejectedExecutionException exception) {
-                plugin.getLogger().warning(
-                        "Аварийная очередь БД также переполнена (" + OVERFLOW_QUEUE_CAPACITY
-                                + "). Новая операция отклонена вместо неограниченного роста памяти."
-                );
+                plugin.getLogger()
+                        .warning("Аварийная очередь БД также переполнена (" + OVERFLOW_QUEUE_CAPACITY
+                                + "). Новая операция отклонена вместо неограниченного роста памяти.");
                 throw new RejectedExecutionException("Database overflow executor is unavailable or full", exception);
             }
         }

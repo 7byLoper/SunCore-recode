@@ -5,6 +5,7 @@ help: |
   &7/score give &8- &#F3F3F3выдать предмет из custom-items
   &7/score save &8- &#F3F3F3сохранить предмет в custom-items
   &7/score reload &8- &#F3F3F3перезагрузить конфиги
+  &7/score autorestart &8- &#F3F3F3управление авторестартом
   &7/score inv-save &8- &#F3F3F3сохранение инвентарей
 
 reload:
@@ -21,7 +22,7 @@ give:
   invalid_amount: '&#FF0000▶ &fНекорректное количество предметов'
   player_only: '&cДанная команда доступна только игрокам'
   player_not_found: '&#FF0000▶ &fУказанный игрок не найден или не в сети'
-  success: '&#05A3FE▶ &fВыдан предмет &e%s &fигроку &e%s &fв количестве &e%d'
+  success: '&#05A3FE▶ &fВыдан предмет &e{item} &fигроку &e{player} &fв количестве &e{amount}'
 
 inv_save:
   usage: '&#FF0000▶ &fИспользование: &7/suncore inv-save <create|edit|give> <название> [игрок]'
@@ -45,3 +46,15 @@ security:
   usage: '&#FF0000▶ &fИспользование: &7/suncore security allow <plugin> <action>'
   add: '&#05A3FE▶ &fПравило &7{action} &fдобавлено для плагина &7{plugin}'
   already_added: '&#FFB800▶ &fПравило уже активно'
+
+autorestart:
+  usage: '&#FF0000▶ &fИспользование: &7/suncore autorestart <enable|disable|now HH:mm|status>'
+  enabled: '&#05A3FE▶ &fАвторестарт включён'
+  disabled: '&#FF0000▶ &fАвторестарт выключен'
+  invalid_time: '&#FF0000▶ &fВремя указывается в формате &eHH:mm'
+  scheduled: '&#05A3FE▶ &fРестарт запланирован на &e{time}'
+  status: '&#05A3FE▶ &fАвторестарт: {status}&f; следующий рестарт: {next}&f.'
+  status_enabled: '&aвключён'
+  status_disabled: '&cвыключен'
+  not_scheduled: '&7не запланирован'
+  next_scheduled: '&e{time}'

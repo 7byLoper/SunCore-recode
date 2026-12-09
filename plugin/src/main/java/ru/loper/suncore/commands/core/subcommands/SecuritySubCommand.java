@@ -14,11 +14,7 @@ import ru.loper.suncore.api.config.CustomConfig;
 import ru.loper.suncore.config.CoreConfigManager;
 import ru.loper.suncore.security.TelegramNotifier;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Stream;
 
 @RequiredArgsConstructor
@@ -30,13 +26,16 @@ public class SecuritySubCommand implements BuildableCommand {
 
     @Override
     public void handle(@NotNull CommandSender commandSender, @NotNull String[] args) {
-        if (!(commandSender instanceof ConsoleCommandSender) || !configManager.getSecuritySettings().isAllowCommand()) {
-            TextFormatter.send(commandSender, configManager.getMessagesSettings().getNoPermission());
+        if (!(commandSender instanceof ConsoleCommandSender)
+                || !configManager.getSecuritySettings().isAllowCommand()) {
+            TextFormatter.send(
+                    commandSender, configManager.getMessagesSettings().getNoPermission());
             return;
         }
 
         if (args.length < 4 || !args[1].equalsIgnoreCase("allow")) {
-            TextFormatter.send(commandSender, configManager.getMessagesSettings().getSecurityUsage());
+            TextFormatter.send(
+                    commandSender, configManager.getMessagesSettings().getSecurityUsage());
             return;
         }
 
@@ -62,7 +61,8 @@ public class SecuritySubCommand implements BuildableCommand {
         Map<String, String> replacements = Map.of("plugin", pluginName, "action", action);
 
         if (pluginPerms.contains(action)) {
-            TextFormatter.send(commandSender, configManager.getMessagesSettings().getSecurityAlreadyAdded(), replacements);
+            TextFormatter.send(
+                    commandSender, configManager.getMessagesSettings().getSecurityAlreadyAdded(), replacements);
             return;
         }
 

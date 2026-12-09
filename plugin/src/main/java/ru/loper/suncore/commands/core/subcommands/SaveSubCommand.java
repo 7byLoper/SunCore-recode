@@ -40,8 +40,7 @@ public class SaveSubCommand implements BuildableCommand {
         }
 
         configManager.addItem(args[1], item);
-        TextFormatter.send(sender, configManager.getMessagesSettings().getSaveSuccess(),
-                Map.of("name", args[1]));
+        TextFormatter.send(sender, configManager.getMessagesSettings().getSaveSuccess(), Map.of("name", args[1]));
     }
 
     @Override

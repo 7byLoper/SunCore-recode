@@ -78,7 +78,6 @@ public class PhysicsListener implements Listener {
                 break;
             default:
                 break;
-
         }
     }
 

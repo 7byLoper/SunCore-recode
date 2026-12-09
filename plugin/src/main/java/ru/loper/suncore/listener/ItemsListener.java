@@ -13,7 +13,11 @@ public class ItemsListener implements Listener {
     @EventHandler
     public void onPlace(BlockPlaceEvent event) {
         ItemStack itemStack = event.getItemInHand();
-        if (itemStack.hasItemMeta() && itemStack.getItemMeta().getPersistentDataContainer().has(ItemStackServices.placedKey(), PersistentDataType.STRING)) {
+        if (itemStack.hasItemMeta()
+                && itemStack
+                .getItemMeta()
+                .getPersistentDataContainer()
+                .has(ItemStackServices.placedKey(), PersistentDataType.STRING)) {
             event.setCancelled(true);
         }
     }

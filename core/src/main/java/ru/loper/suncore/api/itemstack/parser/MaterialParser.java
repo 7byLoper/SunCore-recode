@@ -1,5 +1,6 @@
 package ru.loper.suncore.api.itemstack.parser;
 
+import java.util.Locale;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -7,8 +8,6 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ru.loper.suncore.api.itemstack.SkullUtils;
-
-import java.util.Locale;
 
 /**
  * Разбор поля {@code material} конфигурации предмета.
@@ -40,7 +39,8 @@ public class MaterialParser {
     }
 
     public boolean isBaseHead(@Nullable String materialName) {
-        return materialName != null && materialName.trim().toLowerCase(Locale.ROOT).startsWith(BASE_HEAD_PREFIX);
+        return materialName != null
+                && materialName.trim().toLowerCase(Locale.ROOT).startsWith(BASE_HEAD_PREFIX);
     }
 
     /**

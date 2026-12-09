@@ -1,12 +1,11 @@
 package ru.loper.suncore.api.itemstack.parser;
 
-import org.bukkit.inventory.EquipmentSlot;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import org.bukkit.inventory.EquipmentSlot;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Группа слотов атрибута. На 1.20.5+ мапится в {@code EquipmentSlotGroup},
@@ -100,7 +99,8 @@ public enum SlotGroup {
             case LEGS -> Collections.singletonList(EquipmentSlot.LEGS);
             case FEET -> Collections.singletonList(EquipmentSlot.FEET);
             case HAND -> Arrays.asList(EquipmentSlot.HAND, EquipmentSlot.OFF_HAND);
-            case ARMOR -> Arrays.asList(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+            case ARMOR ->
+                Arrays.asList(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
             case ANY -> Collections.singletonList(null);
             case SADDLE -> Collections.emptyList();
         };

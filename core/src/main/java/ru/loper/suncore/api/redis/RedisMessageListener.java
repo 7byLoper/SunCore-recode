@@ -11,18 +11,14 @@ public abstract class RedisMessageListener implements RedisPubSubListener<String
     public abstract void message(String pattern, String channel, String message);
 
     @Override
-    public void subscribed(String channel, long count) {
-    }
+    public void subscribed(String channel, long count) {}
 
     @Override
-    public void psubscribed(String pattern, long count) {
-    }
+    public void psubscribed(String pattern, long count) {}
 
     @Override
-    public void unsubscribed(String channel, long count) {
-    }
+    public void unsubscribed(String channel, long count) {}
 
     @Override
-    public void punsubscribed(String pattern, long count) {
-    }
+    public void punsubscribed(String pattern, long count) {}
 }

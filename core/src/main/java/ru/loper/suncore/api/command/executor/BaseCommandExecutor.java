@@ -1,18 +1,17 @@
 package ru.loper.suncore.api.command.executor;
 
+import java.util.Collections;
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import ru.loper.suncore.api.colorize.TextFormatter;
 import ru.loper.suncore.api.command.BuildableCommandWrapper;
 import ru.loper.suncore.api.command.CommandServices;
 import ru.loper.suncore.api.command.register.CommandRegister;
-import ru.loper.suncore.api.colorize.TextFormatter;
-
-import java.util.Collections;
-import java.util.List;
 
 @Getter
 public abstract class BaseCommandExecutor extends SmartCommandExecutor {
@@ -28,7 +27,8 @@ public abstract class BaseCommandExecutor extends SmartCommandExecutor {
     public BaseCommandExecutor() {
         CommandRegister register = getClass().getAnnotation(CommandRegister.class);
         if (register == null) {
-            throw new IllegalStateException("Аннотация @CommandRegister отсутствует у " + getClass().getName());
+            throw new IllegalStateException(
+                    "Аннотация @CommandRegister отсутствует у " + getClass().getName());
         }
 
         this.name = register.name();
@@ -59,7 +59,8 @@ public abstract class BaseCommandExecutor extends SmartCommandExecutor {
     }
 
     @Override
-    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+    public boolean onCommand(
+            @NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (permission != null && !permission.isEmpty() && !sender.hasPermission(permission)) {
             sendNoPermissionsMessage(sender);
             return true;
@@ -95,7 +96,8 @@ public abstract class BaseCommandExecutor extends SmartCommandExecutor {
     }
 
     @Override
-    public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+    public @Nullable List<String> onTabComplete(
+            @NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (args.length == 0) {
             return Collections.emptyList();
         }
@@ -105,7 +107,9 @@ public abstract class BaseCommandExecutor extends SmartCommandExecutor {
         }
 
         BuildableCommandWrapper subCommand = getCommandByLabel(args[0]);
-        if (subCommand == null || !subCommand.hasPermission(sender) || !subCommand.command().hasTabComplete(sender)) {
+        if (subCommand == null
+                || !subCommand.hasPermission(sender)
+                || !subCommand.command().hasTabComplete(sender)) {
             return Collections.emptyList();
         }
 
@@ -128,10 +132,10 @@ public abstract class BaseCommandExecutor extends SmartCommandExecutor {
     public abstract void registerWrappers();
 
     public void handleNoArguments(@NotNull CommandSender sender) {
-        //no handled
+        // no handled
     }
 
     public void handleNoSubCommand(@NotNull CommandSender sender, @NotNull String[] args) {
-        //no handled
+        // no handled
     }
 }

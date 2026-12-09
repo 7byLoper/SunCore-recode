@@ -66,15 +66,14 @@ public class InvSaveMenu extends AbstractMenu {
         }
 
         saved = true;
-        boolean success = inventoryManager.save(inventoryName, event.getInventory().getContents());
+        boolean success =
+                inventoryManager.save(inventoryName, event.getInventory().getContents());
 
         if (!(event.getPlayer() instanceof Player player)) {
             return;
         }
 
-        String message = success
-                ? messageConfig.getInvSaveSaved()
-                : messageConfig.getInvSaveOperationError();
+        String message = success ? messageConfig.getInvSaveSaved() : messageConfig.getInvSaveOperationError();
 
         player.sendMessage(format(message, "{name}", inventoryName));
     }

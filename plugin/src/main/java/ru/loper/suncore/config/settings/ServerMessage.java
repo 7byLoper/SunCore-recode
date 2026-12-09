@@ -12,9 +12,9 @@ public record ServerMessage(boolean enable, Component message) {
         boolean enable = section.getBoolean("enable");
 
         String stringMessage = section.getString("message");
-        Component message = stringMessage == null || stringMessage.isEmpty() ?
-                null :
-                LegacyComponentSerializer.legacySection().deserialize(stringMessage);
+        Component message = stringMessage == null || stringMessage.isEmpty()
+                ? null
+                : LegacyComponentSerializer.legacySection().deserialize(stringMessage);
 
         return new ServerMessage(enable, message);
     }

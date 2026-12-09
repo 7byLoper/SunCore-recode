@@ -1,14 +1,13 @@
 package ru.loper.suncore.api.menu.impl;
 
-import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
-import ru.loper.suncore.api.CoreService;
-import ru.loper.suncore.api.scheduler.SchedulerServices;
-
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Level;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import ru.loper.suncore.api.CoreService;
+import ru.loper.suncore.api.scheduler.SchedulerServices;
 
 /**
  * Menu with asynchronous data preparation and strictly synchronous Bukkit UI rendering.
@@ -35,10 +34,8 @@ public abstract class AsyncMenu extends AbstractMenu {
             preparation = CompletableFuture.completedFuture(null);
         }
 
-        preparation.whenComplete((ignored, throwable) -> SchedulerServices.clientScheduler().runTask(
-                CoreService.coreInstance(),
-                () -> finishOpen(player, sequence, throwable)
-        ));
+        preparation.whenComplete((ignored, throwable) -> SchedulerServices.clientScheduler()
+                .runTask(CoreService.coreInstance(), () -> finishOpen(player, sequence, throwable)));
     }
 
     /**
@@ -55,23 +52,26 @@ public abstract class AsyncMenu extends AbstractMenu {
 
         if (throwable != null) {
             Throwable cause = unwrap(throwable);
-            CoreService.coreInstance().getLogger().log(
-                    Level.WARNING,
-                    "Не удалось полностью подготовить меню " + getClass().getSimpleName()
-                            + " для " + player.getName() + ". Открывается безопасный fallback.",
-                    cause
-            );
+            CoreService.coreInstance()
+                    .getLogger()
+                    .log(
+                            Level.WARNING,
+                            "Не удалось полностью подготовить меню "
+                                    + getClass().getSimpleName() + " для " + player.getName()
+                                    + ". Открывается безопасный fallback.",
+                            cause);
         }
 
         try {
             populateInventory();
             player.openInventory(menuInventory);
         } catch (RuntimeException exception) {
-            CoreService.coreInstance().getLogger().log(
-                    Level.WARNING,
-                    "Ошибка отрисовки меню " + getClass().getSimpleName() + " для " + player.getName(),
-                    exception
-            );
+            CoreService.coreInstance()
+                    .getLogger()
+                    .log(
+                            Level.WARNING,
+                            "Ошибка отрисовки меню " + getClass().getSimpleName() + " для " + player.getName(),
+                            exception);
         }
     }
 

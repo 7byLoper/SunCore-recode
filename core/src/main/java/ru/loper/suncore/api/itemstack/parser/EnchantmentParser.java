@@ -1,12 +1,11 @@
 package ru.loper.suncore.api.itemstack.parser;
 
+import java.util.Locale;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Locale;
 
 /**
  * Разбор зачарований из строк вида {@code [namespace:]key:level}.
@@ -69,9 +68,8 @@ public class EnchantmentParser {
 
         normalized = modernName(normalized);
 
-        NamespacedKey key = normalized.contains(":")
-                ? NamespacedKey.fromString(normalized)
-                : NamespacedKey.minecraft(normalized);
+        NamespacedKey key =
+                normalized.contains(":") ? NamespacedKey.fromString(normalized) : NamespacedKey.minecraft(normalized);
 
         if (key != null) {
             Enchantment enchantment = Enchantment.getByKey(key);
@@ -123,6 +121,5 @@ public class EnchantmentParser {
     /**
      * Результат разбора строки зачарования.
      */
-    public record ParsedEnchantment(Enchantment enchantment, int level) {
-    }
+    public record ParsedEnchantment(Enchantment enchantment, int level) {}
 }

@@ -4,7 +4,7 @@ block_message: |
   &#E54C2E -&f Плагин: &7{plugin-name}
   &#E54C2E -&f Действие: &7{action}
   &#E54C2E -&f Контекст: &7{context}
-  
+
   &#E52E3D[?]&f Для разрешения введите: &f/score security allow {plugin-name} {action}
 stop_if_diable: false
 allow_command: true
