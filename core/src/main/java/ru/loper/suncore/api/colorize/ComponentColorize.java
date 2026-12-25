@@ -14,7 +14,10 @@ import org.jetbrains.annotations.NotNull;
 
 @UtilityClass
 public class ComponentColorize {
-    private final Pattern HEX_PATTERN = Pattern.compile("([&§]#[A-Fa-f0-9]{6})|([&§]x([&§][A-Fa-f0-9]){6})");
+    private final Pattern HEX_PATTERN = Pattern.compile("([&§]#[A-Fa-f0-9]{6})|([&§][xX]([&§][A-Fa-f0-9]){6})");
+    private final Pattern INCOMPLETE_HEX_PATTERN = Pattern.compile("[&§][xX](?:[&§][A-Fa-f0-9]){0,5}[&§]?");
+    private final Pattern HEX_PREFIX_CHARS = Pattern.compile("[&§#xX]");
+    private final String COLOR_CODES = "0123456789AaBbCcDdEeFfKkLlMmNnOoRrXx";
     private final int MAX_CACHED_TEXT_LENGTH = 2048;
     private final Cache<String, Component> MINI_MESSAGE_CACHE = CacheBuilder.newBuilder()
             .maximumWeight(262_144)
@@ -55,10 +58,12 @@ public class ComponentColorize {
         StringBuilder sb = new StringBuilder(text.length());
 
         while (matcher.find()) {
-            matcher.appendReplacement(sb, "<reset><#" + matcher.group(0).replaceAll("[&§#x]", "") + ">");
+            String hex = HEX_PREFIX_CHARS.matcher(matcher.group(0)).replaceAll("");
+            matcher.appendReplacement(sb, "<reset><#" + hex + ">");
         }
 
         text = matcher.appendTail(sb).toString();
+        text = INCOMPLETE_HEX_PATTERN.matcher(text).replaceAll("");
 
         text = translateAlternateColorCodes('&', text)
                 .replace("§0", "<!b><!i><!u><!st><!obf><black>")
@@ -82,7 +87,8 @@ public class ComponentColorize {
                 .replace("§l", "<bold>")
                 .replace("§m", "<strikethrough>")
                 .replace("§n", "<underlined>")
-                .replace("§o", "<italic>");
+                .replace("§o", "<italic>")
+                .replace("§", "");
 
         return MiniMessage.miniMessage().deserialize(text).compact();
     }
@@ -100,7 +106,7 @@ public class ComponentColorize {
         char[] b = textToTranslate.toCharArray();
 
         for (int i = 0; i < b.length - 1; ++i) {
-            if (b[i] == altColorChar && "0123456789AaBbCcDdEeFfKkLlMmNnOoRrXx".indexOf(b[i + 1]) > -1) {
+            if ((b[i] == altColorChar || b[i] == '§') && COLOR_CODES.indexOf(b[i + 1]) > -1) {
                 b[i] = 167;
                 b[i + 1] = Character.toLowerCase(b[i + 1]);
             }
