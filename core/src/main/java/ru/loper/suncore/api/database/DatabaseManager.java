@@ -182,7 +182,7 @@ public class DatabaseManager {
         }
 
         try {
-            return !connection.isClosed();
+            return dataType == DatabaseType.MYSQL ? connection.isValid(2) : !connection.isClosed();
         } catch (SQLException ignored) {
             return false;
         }
